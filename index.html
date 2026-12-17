@@ -500,6 +500,29 @@ body .steps li{display:list-item;background:none;border:0;margin:0 0 6px;padding
 .pay div{display:flex;align-items:center;gap:6px;padding:5px 0}.pay .av{width:28px;height:28px}.pay em{font-style:normal;color:var(--mute);margin:0 4px}.pay strong{margin-left:auto;font:700 1.5rem var(--num);color:#c4321f}
 .net{position:fixed;left:0;right:0;margin:auto;width:max-content;max-width:92vw;bottom:calc(150px + env(safe-area-inset-bottom));z-index:70;border-radius:24px;padding:9px 18px;font-weight:700;background:#2b2320;color:#fffaf0;box-shadow:0 4px 14px #0005}
 .net.bad{background:#c4321f}.net.wait{background:#ffe066;color:#2b2320}.net.ok{background:#1f7a55}
+#onb{position:fixed;inset:0;margin:0;border:0;border-radius:0;outline:0;box-shadow:none;padding:0;width:100%;height:100%;max-width:none;max-height:none;background:var(--felt,#2f8f83);color:var(--felttext,#fffefa)}
+#onb[open]{display:flex;flex-direction:column}
+#onb .ohead{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:calc(env(safe-area-inset-top) + 14px) 16px 6px;min-height:52px}
+#onb .ohead button{justify-self:start;color:inherit}
+#onb .odots{display:flex;gap:8px}#onb .odots i{width:26px;height:6px;border-radius:3px;background:#ffffff45}#onb .odots i.on{background:#ffd978}
+#onb .obody{flex:1;overflow:auto;width:100%;max-width:440px;margin:0 auto;padding:12px 20px;text-align:center;box-sizing:border-box}
+#onb .obody.in{animation:obIn .32s ease}@keyframes obIn{from{opacity:0;transform:translateX(40px)}}
+#onb h2{font-size:28px;margin:8px 0}#onb p{color:inherit;opacity:.9;margin:6px 0 18px}
+#onb p.err{background:#fffefa;color:#b3352a;border-radius:12px;padding:8px;opacity:1;font-weight:700}
+#onb label{display:block;text-align:left;margin:0 0 6px;color:inherit}
+#onb input:not([type=file]){width:100%;box-sizing:border-box;font-size:24px;text-align:center;padding:14px;border-radius:16px;background:#fffefa;color:#2a2320}
+#onb .av.big{display:block;margin:0 auto 14px}
+#onb .avgrid{background:#fffefa;border-radius:18px;padding:12px}
+#onb .avgrid+input+button{margin-top:12px;background:#fffefa;color:#2a2320}
+#onb .skins{margin-bottom:14px}
+#onb .skins>button{color:#2a2320}
+#onb .otog{display:flex;width:100%;justify-content:space-between;align-items:center;gap:10px;text-align:left;background:#fffefa;color:#2a2320;border:0;border-radius:16px;padding:12px 16px;margin:0 0 10px}
+#onb .otog small{display:block;opacity:.65}#onb .otog em{font-style:normal;font-weight:700;min-width:44px;text-align:center;border-radius:99px;padding:6px 0;background:#ddd}#onb .otog.on em{background:#ffd978}
+#onb .ohero{display:flex;justify-content:center;gap:12px;padding:36px 0}
+#onb .ohero i{width:74px;height:98px;border-radius:14px;background:#fffefa;color:#2a2320;box-shadow:0 9px 0 #1f6b4f;display:grid;place-items:center;font:normal 900 46px "Noto Serif TC","Songti TC",serif}
+#onb .ofoot{width:100%;max-width:440px;margin:0 auto;padding:10px 20px calc(env(safe-area-inset-bottom) + 16px);box-sizing:border-box;text-align:center}
+#onb .ofoot .wide{width:100%}#onb .ofoot .link{color:inherit;margin-top:8px}
+#ask[open]{z-index:100000}
 </style></head><body>
 <div id="splash" aria-hidden="true"><style>
 #splash{position:fixed;inset:0;z-index:99999;background:#2f8f83;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;animation:spOut .35s ease 1.75s forwards}
@@ -1371,8 +1394,79 @@ function tour(){
   shade.onclick=next;next();
 }
 document.getElementById("help").onclick=()=>tour();
+/* ---------- 第一次進來：一步一步帶 ---------- */
+let onb=null;
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+function maybeOnboard(){
+  if(onb||board||!mineLoaded||lsGet("mjOnb"))return;
+  if(myDoc.nick){lsSet("mjOnb","1");return maybeTour()}
+  if(db&&(!me||canW===false))return;
+  const sp=document.getElementById("splash");
+  if(sp&&sp.className!=="done")return void setTimeout(maybeOnboard,200);
+  onboard();
+}
+function onboard(){
+  const d=onb=el("dialog",{id:"onb"});d.oncancel=e=>e.preventDefault();
+  document.body.append(d);d.showModal();
+  let step=0, name=myName||"", pic=null, claim=null, moved=true;
+  const taken=n=>Object.entries(prof).some(([u,x])=>u!==(db?me:"local")&&x.nick===n);
+  const go=n=>{step=n;moved=true;draw()};
+  const finish=()=>{lsSet("mjOnb","1");lsSet("mjProfAsked","1");lsSet("mjTour","1");askedProfile=true;d.close();d.remove();onb=null;render();liveUI()};
+  function photo(f){
+    const url=URL.createObjectURL(f), img=new Image();
+    img.onload=()=>{const c=el("canvas",{width:128,height:128}),m=Math.min(img.width,img.height);
+      c.getContext("2d").drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,128,128);pic=c.toDataURL("image/jpeg",.82);URL.revokeObjectURL(url);draw()};
+    img.onerror=()=>draw("這張照片讀不了，換一張試試。");img.src=url;
+  }
+  async function saveWho(){
+    try{await saveMe({nick:name.trim(),...(pic?{av:pic}:{})})}catch(e){return draw("沒存成功，請檢查網路再按一次。")}
+    myName=name.trim();lsSet("mjMe",myName);relabel();go(3);
+  }
+  function draw(msg){
+    const keep=moved?0:d.querySelector(".obody")?.scrollTop||0;
+    let title,hint,body=[],next,foot=[];
+    if(step===0){
+      title="歡迎來到開一桌";hint="打牌只管打，分數交給它。花一分鐘設定一下。";
+      body=[el("div",{className:"ohero"},...["開","一","桌"].map(c=>el("i",{textContent:c})))];
+      next=btn("開始","gold wide",()=>go(1));
+    }else if(step===1){
+      title="你叫什麼名字？";hint="牌桌和戰績上會顯示這個名字。";
+      const input=el("input",{value:name,placeholder:"你的暱稱",maxLength:12,oninput:()=>name=input.value,onkeydown:e=>{if(e.key==="Enter")next.click()}});
+      next=btn("下一步","gold wide",()=>{
+        const n=name.trim();if(!n)return draw("先打個名字。");
+        if(taken(n)&&claim!==n)return ask("這是你本人嗎？",`已經有人叫「${n}」。如果以前用過這個名字，按「是我」就能接回戰績。`,"是我",()=>{claim=n;const old=prof[uidOf(n)]?.av;if(old&&!pic)pic=old;go(2)});
+        go(2)});
+      body=[input];
+    }else if(step===2){
+      title="選一個頭像";hint="之後在「我的檔案」可以再換。";
+      const file=el("input",{type:"file",accept:"image/*",hidden:true,onchange:()=>file.files[0]&&photo(file.files[0])});
+      body=[el("img",{className:"av big",src:avURL(pic)||avatarOf(name),alt:""}),avGrid(pic,k=>{pic=k;draw()}),file,
+        btn("上傳自己的照片","wide",()=>file.click()),el("p",{textContent:"照片打得開這個 App 的人都看得到。"})];
+      next=btn("下一步","gold wide",saveWho);
+    }else if(step===3){
+      title="照你喜歡的來";hint="只影響你這台手機，之後在「設定」可以改。";
+      const tog=(label,sub,on,fn)=>el("button",{className:"otog"+(on?" on":""),onclick:()=>{fn();draw()}},el("span",{},el("b",{textContent:label}),el("small",{textContent:sub})),el("em",{textContent:on?"開":"關"}));
+      body=[el("label",{textContent:"外觀"}),el("div",{className:"skins"},...Object.entries(THEMES).map(([k,[nm,c]])=>el("button",{className:skin===k?"sel":"",onclick:()=>{skin=k;lsSet("mjSkin",k);applySkin();draw()}},skinPreview(k,c),el("b",{textContent:nm})))),
+        tog("音效","胡牌時播一小段聲音",!muted,()=>{muted=!muted;lsSet("mjMute",muted?"1":"0");sound("hu")}),
+        tog("語音播報","念出每一局，一桌開一台就好",voice,()=>{voice=!voice;lsSet("mjVoice",voice?"1":"0");speak("語音播報開啟")})];
+      next=btn("下一步","gold wide",()=>go(4));
+    }else{
+      title=`準備好了，${name.trim()}`;hint="最後帶你看一次牌桌怎麼用，大概 30 秒。";
+      body=[el("div",{className:"ohero"},Object.assign(face(myName),{style:"width:120px;height:120px"}))];
+      next=btn("看教學","gold wide",()=>{finish();tour()});
+      foot=[btn("直接開始","link",finish)];
+    }
+    const dots=el("div",{className:"odots"},...[1,2,3,4].map(i=>el("i",{className:i<=step?"on":""})));
+    d.replaceChildren(el("div",{className:"ohead"},step?btn("‹ 上一步","link",()=>go(step-1)):el("span"),step?dots:el("span"),el("span")),
+      el("div",{className:"obody"+(moved?" in":"")},el("h2",{textContent:title}),el("p",{className:msg?"err":"",textContent:msg||hint}),...body),
+      el("div",{className:"ofoot"},next,...foot));
+    d.querySelector(".obody").scrollTop=keep;moved=false;
+  }
+  draw();
+}
 let toured=false;
-function maybeTour(){if(toured)return;toured=true;let seen;try{seen=localStorage.getItem("mjTour")}catch(e){}if(!seen)setTimeout(tour,500)}
+function maybeTour(){if(onb||!lsGet("mjOnb"))return;if(toured)return;toured=true;let seen;try{seen=localStorage.getItem("mjTour")}catch(e){}if(!seen)setTimeout(tour,500)}
 
 /* ---------- 修改某一局 ---------- */
 function editHand(i){
@@ -1752,7 +1846,7 @@ function local(msg){
   try{const x=JSON.parse(localStorage.getItem("mjProf"));if(x){myDoc=x;prof={local:x};if(x.nick)myName=x.nick}}catch(e){}
   mineLoaded=true;relabel();
   try{if(localStorage.getItem("mjDay")!==dayKey()){if(!S.hands.length)S=Object.assign(fresh(),{rules:S.rules,dz:S.dz,lz:S.lz,base:S.base,per:S.per,goal:S.goal});localStorage.setItem("mjDay",dayKey())}}catch(e){}
-  booting=false;ready=true;note(msg);render();maybeTour();maybeProfile();liveUI();
+  booting=false;ready=true;note(msg);render();maybeOnboard();maybeProfile();liveUI();
 }
 function status(){
   ready=loaded&&allowed();
@@ -1920,7 +2014,7 @@ async function saveMe(patch){
   prof[me]=myDoc;await db.doc("members/"+me).set(myDoc);
 }
 function maybeProfile(){
-  if(board||askedProfile||!mineLoaded||touring||dlg.open)return;
+  if(onb||!lsGet("mjOnb")||board||askedProfile||!mineLoaded||touring||dlg.open)return;
   let seen,toured;try{seen=localStorage.getItem("mjProfAsked");toured=localStorage.getItem("mjTour")}catch(e){}
   if(!toured||seen||avURL(myDoc.av)||(db&&(!me||canW===false)))return;
   askedProfile=true;try{localStorage.setItem("mjProfAsked","1")}catch(e){}
@@ -2270,7 +2364,7 @@ applySkin();
   user=await window.claude.use("user");dl=await window.claude.use("downloads");
   owner=!!(await user?.isOwner());me=(await user?.id())??null;canW=(await user?.can("data.write"))??null;
   let joined=false;
-  if(me&&canW!==false&&!joined){joined=true;db.doc("members/"+me).get().then(d=>{myDoc=d.exists?{...d.data()}:{};if(!myDoc.nick&&myName)myDoc.nick=myName;return saveMe({})}).then(()=>{mineLoaded=true;maybeProfile()}).catch(()=>{})}
+  if(me&&canW!==false&&!joined){joined=true;db.doc("members/"+me).get().then(d=>{myDoc=d.exists?{...d.data()}:{};if(!myDoc.nick&&myName)myDoc.nick=myName;return saveMe({})}).then(()=>{mineLoaded=true;maybeOnboard();maybeProfile()}).catch(()=>{})}
   db.collection("members").onSnapshot(q=>{
     members=q.docs.map(d=>d.id);prof={};
     q.docs.forEach(d=>{const x=d.data?.();if(!x)return;prof[d.id]=x;if(typeof x.nick==="string"){nicks[d.id]=x.nick;if(d.id===me){myName=x.nick;try{localStorage.setItem("mjMe",myName)}catch(e){}}}});
