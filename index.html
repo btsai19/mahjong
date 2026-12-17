@@ -727,10 +727,10 @@ async function lock(F,fs,uid){
     const mk=(t,p={})=>Object.assign(document.createElement(t),p);
     const d=mk("dialog",{id:"gate"});d.oncancel=e=>e.preventDefault();
     const box=mk("div",{className:"gbox"}), err=mk("p",{className:"gerr"});
-    const input=mk("input",{placeholder:"圈密碼（8 碼）",maxLength:8,autocapitalize:"characters",autocomplete:"off"});
+    const input=mk("input",{placeholder:"圈密碼（6 個數字）",maxLength:6,inputMode:"numeric",autocomplete:"off"});
     let busy=false;
     const go=async()=>{if(busy)return;busy=true;err.textContent="";
-      try{await F.setDoc(F.doc(fs,"keys/"+uid),{code:input.value.trim().toUpperCase()});d.close();d.remove();done()}
+      try{await F.setDoc(F.doc(fs,"keys/"+uid),{code:input.value.trim()});d.close();d.remove();done()}
       catch(e){err.textContent=e.code==="permission-denied"?"密碼不對，再問一下朋友。":"連不上，檢查網路後再按一次。"}busy=false};
     input.onkeydown=e=>{if(e.key==="Enter")go()};
     box.append(mk("h2",{textContent:"原本的圈上鎖了"}),mk("p",{textContent:"輸入圈密碼，這台裝置只要輸入一次。"}),input,mk("button",{className:"gmain",textContent:"進去",onclick:go}),err,
