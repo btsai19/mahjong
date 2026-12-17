@@ -592,6 +592,9 @@ body.lobby #view{display:flex;flex-direction:column;gap:12px}
 .gbox .glink{background:none;border:0;color:inherit;margin-top:8px}
 .gcode{font:800 2.6rem var(--num);letter-spacing:.2em;text-align:center;padding:18px 0}
 @media (display-mode:standalone) and (pointer:coarse){body:not(.board) .app{padding-top:calc(env(safe-area-inset-top) + 30px)}}
+body .news{border:2px solid var(--line);border-radius:14px;padding:10px 14px;margin-bottom:12px}.news small{display:block;opacity:.65;font-weight:700}.news b{display:block;font-size:1.05rem}.news ul{margin:6px 0 0;padding-left:1.2em}body .news li{display:list-item;background:none;border:0;border-radius:0;box-shadow:none;padding:0;margin:2px 0;color:inherit}
+body .news.new{border-color:#e8a317;animation:newsGlow 1.6s ease-in-out infinite alternate}
+@keyframes newsGlow{from{box-shadow:0 0 0 #ffc44d00}to{box-shadow:0 0 16px #ffc44dcc}}
 </style></head><body>
 <div id="splash" aria-hidden="true"><style>
 #splash{position:fixed;inset:0;z-index:99999;background:#2f8f83;overflow:hidden;animation:spOut .35s ease 3.3s forwards}
@@ -1555,12 +1558,30 @@ document.getElementById("help").onclick=()=>tour();
 let onb=null;
 const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+// 更新紀錄：每次發佈在最上面加一則（id 要唯一）
+const NEWS=[
+  {id:"2026-12-17b",date:"12/17",title:"更新公告、自摸開場",items:["開場多了一手自摸拍牌","有新功能時會跳一次公告","設定裡可以看過去的更新紀錄","調整主畫面版最上面的間距"]},
+  {id:"2026-12-17a",date:"12/17",title:"牌咖圈、加到主畫面",items:["不同群的朋友可以各開一個圈，資料分開","手機、平板、電腦的安裝教學","電腦和 iPad 版面變寬"]}
+];
+const newsList=a=>a.map(n=>el("div",{className:"news"+(n.id===NEWS[0].id?" new":"")},el("small",{textContent:n.date+(n.id===NEWS[0].id?"・最新":"")}),el("b",{textContent:n.title}),el("ul",{},...n.items.map(t=>el("li",{textContent:t})))));
+function newsLog(){sheet({title:"更新紀錄",body:newsList(NEWS),foot:[btn("完成","gold wide",closeSheet)]})}
+// 看過的裝置不再跳；第一次來的新朋友不跳
+function maybeNews(){
+  const seen=lsGet("mjSeen");
+  if(seen===NEWS[0].id||board)return;
+  if(dlg.open||onb||document.querySelector("dialog[open]")||document.getElementById("splash")?.className!=="done")return void setTimeout(maybeNews,500);
+  const i=NEWS.findIndex(n=>n.id===seen), fresh=NEWS.slice(0,i<0?1:i);
+  lsSet("mjSeen",NEWS[0].id);
+  sheet({title:"有什麼新的",key:"news",body:newsList(fresh),foot:[btn("知道了","gold wide",closeSheet)]});
+}
 function maybeOnboard(){
-  if(onb||board||!mineLoaded||lsGet("mjOnb"))return;
-  if(myDoc.nick){lsSet("mjOnb","1");return maybeTour()}
+  if(onb||board||!mineLoaded)return;
+  if(lsGet("mjOnb"))return maybeNews();
+  if(myDoc.nick){lsSet("mjOnb","1");maybeTour();return maybeNews()}
   if(db&&(!me||canW===false))return;
   const sp=document.getElementById("splash");
   if(sp&&sp.className!=="done")return void setTimeout(maybeOnboard,200);
+  lsSet("mjSeen",NEWS[0].id);
   onboard();
 }
 function onboard(){
@@ -2074,6 +2095,7 @@ function lobbySet(){
   const again=r=>{const f=r.onclick;r.onclick=()=>{f();lobbySet()};return r};
   sheet({title:"設定",key:"set",body:[el("div",{className:"group"},
     row("我的檔案",myName||"名字和頭像",profileSheet),groupRow(),skinRow(),again(soundRow()),again(voiceRow()),
+    row("更新紀錄",NEWS[0].title,newsLog),
     row("看教學","牌桌怎麼用",()=>{closeSheet();tour()}),
     window.__fb&&!onHome()?row("裝到手機或電腦","像 App 一樣打開",homeSheet):"")],foot:[btn("完成","gold wide",()=>{closeSheet();render()})]});
 }
