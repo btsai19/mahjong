@@ -37,6 +37,25 @@ ul{list-style:none}li{display:flex;align-items:center;gap:10px;background:var(--
 li em{font-style:normal;color:var(--mute);width:1.4em;text-align:center;flex:none}
 .grow{flex:1;min-width:0}li b,li small{display:block}li u{display:block;height:4px;border-radius:4px;margin-top:5px}
 .chips{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:.82rem}
+body .lcard{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;margin:0 0 14px;background:#fffaef;color:#2a231f;border:3px solid #2a231f;border-radius:16px;box-shadow:0 5px 0 #2a231f}
+.lcard .av{width:52px;height:52px}.lcard .grow{flex:1;min-width:0}.lcard b,.lcard small{display:block}.lcard small{opacity:.65}.lcard .pt{font-size:1.6rem;font-weight:800}.lcard .pos,.mrank .pos{color:#1f7a54}.lcard .neg,.mrank .neg{color:#c23b28}
+body .ltable{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;grid-template-rows:52px 128px 52px;gap:8px;place-items:center;width:100%;max-width:320px;margin:0 auto 6px;padding:0;background:none;border:0;box-shadow:none;color:inherit}
+.ltable .felt{grid-area:2/2;width:100%;height:100%;border-radius:18px;background:#1f6b56;border:7px solid #a8743c;box-shadow:0 6px 0 #00000033;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#fff;padding:4px;overflow:hidden}
+.felt b{font-size:1.05rem;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.felt small{opacity:.85}.felt em{font-style:normal;font-weight:800;font-size:.85rem;background:#d8462f;border-radius:99px;padding:3px 14px}
+.ltable .lseat{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;border:2px dashed #ffffff99;font-size:1.3rem}
+.ltable .lseat .av{width:48px;height:48px}.ltable .lseat.on{border:0;animation:bob 2.4s ease-in-out infinite}
+.ltable .s0{grid-area:3/2}.ltable .s1{grid-area:2/3}.ltable .s2{grid-area:1/2}.ltable .s3{grid-area:2/1}
+.mix{display:flex;gap:5px}.mix i{width:22px;height:30px;border-radius:5px;background:#fffefa;border-bottom:5px solid #2e8c68;animation:mix 1.6s ease-in-out infinite}.mix i:nth-child(2){animation-delay:.2s}.mix i:nth-child(3){animation-delay:.4s}.mix i:nth-child(4){animation-delay:.6s}
+@keyframes mix{0%,60%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(-9px) rotate(9deg)}}
+@keyframes bob{50%{transform:translateY(-3px)}}
+.mrank{margin:14px 0 12px;background:#fffaef;color:#2a231f;border-radius:16px;padding:10px 14px}.mrank h3{margin:0 0 4px;font-size:.85rem;opacity:.65}
+.mrank div{display:flex;align-items:center;gap:10px;padding:5px 0}.mrank .av{width:30px;height:30px}.mrank span{flex:1}.mrank i{font-style:normal;font-weight:800;width:1.2em}
+body .me{width:100%;background:none;border:0;box-shadow:none;color:inherit;text-align:left;min-height:44px}.me .go{opacity:.75;font-size:.8rem;font-weight:700;border:1px solid currentColor;border-radius:99px;padding:2px 9px;white-space:nowrap}
+input.shake{animation:shake .5s;border:2px solid #d8462f!important}
+@keyframes shake{10%,90%{transform:translateX(-3px)}20%,80%{transform:translateX(6px)}30%,50%,70%{transform:translateX(-11px)}40%,60%{transform:translateX(11px)}}
+.err{color:#d8462f;font-weight:800;min-height:1.4em;margin:8px 0 0;text-align:center}
+body .lbtn{background:#fffaef;color:#2a231f;border:3px solid #2a231f;box-shadow:0 4px 0 #2a231f;font-weight:800}
+.ltable .felt small{color:#fff}
 .empty{text-align:center;padding:48px 0}
 .loader{text-align:center;padding:56px 8px}.loader p{color:inherit;opacity:.9;font-weight:700}
 .ltrack{position:relative;height:14px;max-width:280px;margin:34px auto 16px;border-radius:99px;background:#0000002e}
@@ -675,8 +694,30 @@ const mySeat=()=>S.seats.indexOf(S.players.indexOf(myName));
 const relOf=i=>{const m=mySeat();return m<0?"":["你","下家","對家","上家"][(i-m+4)%4]};
 function meBar(t){
   const p=S.players.indexOf(myName), i=mySeat();
-  if(p<0||!S.setup)return "";
-  return el("div",{className:"me"},av(p),el("span",{className:"grow",textContent:i<0?"你在休息中":i===S.dealer?"你是東家・做莊":`你是${wind(i)}家`}),el("b",{className:cls(t[p]),textContent:sign(t[p])}));
+  if(!S.setup)return "";
+  return el("button",{className:"me",onclick:myCard},p<0?face(myName||"我"):av(p),el("span",{className:"grow",textContent:p<0?"我的小卡":i<0?"你在休息中":i===S.dealer?"你是東家・做莊":`你是${wind(i)}家`}),el("span",{className:"go",textContent:"小卡 ›"}),p<0?null:el("b",{className:cls(t[p]),textContent:sign(t[p])}));
+}
+const myStats=()=>myName?collect([...history(),...current()])[myName]:null;
+function myCard(){
+  if(!myName)return profileSheet();
+  const a=myStats(), p=S.players.indexOf(myName), now=cur&&p>=0?current().length?collect(current())[alias(myName)]?.total||0:0:null;
+  sheet({title:myName,hint:a?`打過 ${a.games} 場、${a.hands} 局`:"打幾局之後，數字會出現在這裡。",body:[
+    el("div",{style:"display:flex;justify-content:center;margin:0 0 12px"},Object.assign(face(myName),{style:"width:96px;height:96px"})),
+    el("div",{className:"stats"},...[now==null?null:stat("本場",sign(now),cls(now)),stat("累計分數",sign(a?.total||0),cls(a?.total||0)),stat("胡牌率",pct(a?.win||0,a?.hands||0)),stat("自摸",(a?.zimo||0)+" 次"),stat("放槍",(a?.deal||0)+" 次"),stat("稱號",titlesOf(myName))].filter(Boolean))],
+    foot:[a?btn("完整戰績","gold wide",()=>detail(a)):null,btn("改名字、頭像","wide",profileSheet)].filter(Boolean)});
+}
+const openHistory=()=>sheet({title:"歷史戰績",body:historyView(),foot:[btn("完成","gold wide",closeSheet)]});
+function lobbyTable(r,host){
+  const who=r?[...new Set([r.id,...(r.allow||[])])].map(u=>u===r.id?hostName(r):prof[u]?.nick).filter(Boolean):[];
+  return el("button",{className:"ltable",onclick:host},
+    ...[0,1,2,3].map(i=>el("span",{className:"lseat s"+i+(who[i]?" on":"")},who[i]?face(who[i]):"＋")),
+    el("span",{className:"felt"},...(r?[el("b",{textContent:r.name}),el("small",{textContent:(new Date(r.at).toDateString()===new Date().toDateString()?"今天開的":"還沒結算")+(who.length>4?`・${who.length} 人`:"")}),el("em",{textContent:r.id===me?"我的":inRoom(r)?"進入":waitingFor===r.id?"等同意":"加入"})]
+      :[el("span",{className:"mix"},el("i"),el("i"),el("i"),el("i")),el("small",{textContent:"點桌子開一桌"})])));
+}
+function monthRank(){
+  const d=new Date(), list=Object.values(collect(history().filter(g=>{const x=new Date(g.at);return x.getMonth()===d.getMonth()&&x.getFullYear()===d.getFullYear()}))).filter(a=>a.hands).sort((a,b)=>b.total-a.total).slice(0,3);
+  return el("div",{className:"mrank",onclick:openHistory},el("h3",{textContent:"本月排行"}),
+    ...(list.length?list.map((a,i)=>el("div",{},el("i",{textContent:i+1}),face(a.name),el("span",{textContent:a.name}),el("b",{className:cls(a.total),textContent:sign(a.total)}))):[el("div",{textContent:"打完一場、按結算，排行就會出現。"})]));
 }
 const tableEl=(t,onclick,mid,picked)=>el("div",{className:"table"},...[0,1,2,3].map(i=>seatCard(i,t,()=>onclick(i),picked===i)),el("div",{className:"mid"},...mid));
 const ICON={table:"M4 5h16v14H4zM9 9h6v6H9z",score:"M4 19h16M5 15l5-6 4 3 5-7",log:"M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01",set:"M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4"};
@@ -1723,6 +1764,7 @@ function watch(){
 
 /* ---------- 房間 ---------- */
 let ending=null, followLogs=()=>{}, keepFocus=false, waitingFor=null, firstRooms=true;
+const buzz=i=>{i.classList.remove("shake");void i.offsetWidth;i.classList.add("shake");navigator.vibrate?.([60,40,60]);i.focus()};
 const hostName=r=>prof[r.id]?.nick||names[r.id]||"房主";
 const knownNames=()=>[...new Set([...(cur?.allow||[]).map(u=>prof[u]?.nick).filter(Boolean),...history().flatMap(g=>g.names).map(alias)])].filter(n=>!/^玩家\d$/.test(n)).slice(0,16);
 const saveRoom=(r,patch)=>{const {id,...data}={...r,...patch};return db.doc("rooms/"+id).set(data)};
@@ -1738,18 +1780,20 @@ function leaveRoom(){
   closeSheet();note("");tab="table";render();
 }
 function lobby(v){
-  document.body.dataset.tab="setup";$("title").textContent="大廳";$("sub").textContent=myName?`嗨，${myName}`:"";
+  document.body.dataset.tab="setup";$("title").textContent="大廳";$("sub").textContent="";
   const open=rooms.filter(r=>r.open&&(inRoom(r)||Date.now()-r.at<86400e3)).sort((a,b)=>b.at-a.at), mine=open.find(r=>r.id===me);
   const canMake=canW!==false;
-  const item=r=>el("button",{className:"room",onclick:()=>tapRoom(r)},face(hostName(r)),
-    el("span",{className:"grow"},el("b",{textContent:r.name}),el("small",{textContent:`房主 ${hostName(r)}・${new Date(r.at).toDateString()===new Date().toDateString()?"今天開的":new Date(r.at).toLocaleDateString("zh-TW",{month:"numeric",day:"numeric"})+" 開的，還沒結算"}`})),
-    el("em",{textContent:r.id===me?"我的":inRoom(r)?"進入":waitingFor===r.id?"等同意":"加入"}));
   if(!roomsReady){v.replaceChildren(loader());return}
+  const make=()=>mine?ask("重新開一桌？","你上一個房間還沒結算，裡面的分數會清掉。要留下來就先進去結算。","清掉重開",createRoom):createRoom();
+  const my=myStats();
   v.replaceChildren(...[
-    el("div",{className:"lhead"},el("div",{className:"hero",textContent:"中"}),el("h2",{textContent:open.length?"選一桌":"今天還沒有人開桌"})),
-    ...open.map(item),
-    canMake&&roomsReady?btn(mine?"重新開一桌":"開房間","gold wide huge",()=>mine?ask("重新開一桌？","你上一個房間還沒結算，裡面的分數會清掉。要留下來就先進去結算。","清掉重開",createRoom):createRoom()):null,
-    el("div",{className:"two"},btn("我的檔案","",profileSheet),btn("歷史戰績","",()=>sheet({title:"歷史戰績",body:historyView(),foot:[btn("完成","gold wide",closeSheet)]}))),
+    el("button",{className:"lcard",onclick:myCard},face(myName||"我"),
+      el("span",{className:"grow"},el("b",{textContent:myName||"設定你的名字"}),el("small",{textContent:my?`${my.games} 場・胡牌率 ${pct(my.win,my.hands)}`:"點一下看你的小卡"})),
+      el("span",{className:"pt "+cls(my?.total||0),textContent:my?sign(my.total):"›"})),
+    ...(open.length?open.map(r=>lobbyTable(r,()=>tapRoom(r))):[lobbyTable(null,()=>canMake&&make())]),
+    canMake?btn(mine?"重新開一桌":"開房間","gold wide huge",make):null,
+    monthRank(),
+    btn("歷史戰績","wide lbtn",openHistory),
   ].filter(Boolean));
 }
 function createRoom(){
@@ -1760,7 +1804,7 @@ function createRoom(){
     el("div",{},...Object.entries(MODES).map(([m,[title,sub]])=>el("button",{className:"opt"+(mode===m?" sel":""),onclick:()=>{mode=m;form()}},el("span",{},el("b",{textContent:title}),el("small",{textContent:sub})))))],
     foot:[btn("下一步：設定今天的牌局","gold wide",async()=>{
       if(!input.value.trim())return form("房間要有名字。");
-      if(!/^\d{4}$/.test(code.value))return form("密碼要 4 個數字。");
+      if(!/^\d{4}$/.test(code.value)){form("密碼要 4 個數字。");buzz(code);return}
       const r={id:me,name:input.value.trim(),code:code.value,mode,editors:[],allow:[me],deny:{},open:true,at:Date.now()};
       let rules;try{rules=JSON.parse(localStorage.getItem("mjRules"))}catch(e){}
       const first=Object.assign(fresh(),rules||{},{rev:Math.random().toString(36).slice(2)});
@@ -1775,8 +1819,10 @@ function tapRoom(r){
   if(inRoom(r))return enterRoom(r);
   if(canW===false)return enterRoom(r); // 只能看
   const code=el("input",{inputMode:"numeric",maxLength:4,placeholder:"4 位數密碼"});
-  const form=msg=>sheet({title:`加入「${r.name}」`,key:"我的檔案",hint:msg||`輸入密碼，再等 ${hostName(r)} 同意。`,body:[code],foot:[btn("送出","gold wide",async()=>{
-    if(code.value!==r.code)return form("密碼不對。");
+  const err=el("p",{className:"err",role:"alert"});
+  code.oninput=()=>{err.textContent="";code.classList.remove("shake")};
+  const form=msg=>sheet({title:`加入「${r.name}」`,key:"我的檔案",hint:msg||`輸入密碼，再等 ${hostName(r)} 同意。`,body:[code,err],foot:[btn("送出","gold wide",async()=>{
+    if(code.value!==r.code){code.value="";err.textContent="密碼不對，再試一次";buzz(code);return}
     if(!myName){return profileSheet()}
     try{await saveMe({join:{room:r.id,at:Date.now()}})}catch(e){return form("送不出去，你可能只有觀看權限。")}
     waitingFor=r.id;closeSheet();render();
