@@ -682,7 +682,13 @@ const start=()=>boot||(boot=(async()=>{
   await auth.authStateReady();
   if(!auth.currentUser)await U.signInAnonymously(auth);
   const uid=auth.currentUser.uid;
-  if(!ls.get("mjGroup")||invited&&invited!==ls.get("mjGroup"))await gate(F,fs,uid,!!ls.get("mjGroup"));
+  const before=ls.get("mjGroup");
+  if(!before||invited&&invited!==before){
+    await gate(F,fs,uid,!!before);
+    history.replaceState(null,"",location.pathname);
+    // 換了圈就整頁重開，舊圈的暱稱和牌局不會帶過去
+    if(before&&ls.get("mjGroup")!==before){location.reload();await new Promise(()=>{})}
+  }
   const g=ls.get("mjGroup");
   window.__group={code:g,name:ls.get("mjGroupName")||"牌咖圈",change:()=>gate(F,fs,uid,true).then(()=>{if(ls.get("mjGroup")!==g)location.replace(location.pathname)})};
   return {F,fs,uid,pre:g===HOME?"":`groups/${g}/`};
