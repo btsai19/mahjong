@@ -523,6 +523,37 @@ body .steps li{display:list-item;background:none;border:0;margin:0 0 6px;padding
 #onb .ofoot{width:100%;max-width:440px;margin:0 auto;padding:10px 20px calc(env(safe-area-inset-bottom) + 16px);box-sizing:border-box;text-align:center}
 #onb .ofoot .wide{width:100%}#onb .ofoot .link{color:inherit;margin-top:8px}
 #ask[open]{z-index:100000}
+.pick{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:10px;align-items:start;margin-bottom:14px}
+.plist{display:flex;flex-direction:column;gap:8px}
+.plist button{display:flex;align-items:center;gap:8px;background:#fffefa;color:#2a2320;border:2px solid #0000;border-radius:14px;padding:10px 8px;text-align:left;font-weight:700;font-size:.88rem}
+.plist button.sel{border-color:#c2453a;box-shadow:0 0 0 2px #c2453a;transform:translateX(3px)}
+.plist i{width:18px;height:24px;border-radius:5px;border:2px solid;flex:none}
+.pstage{text-align:center;background:#e9e7ee;border-radius:18px;padding:10px;color:#2a2320;position:sticky;top:0}
+.pbox{position:relative;animation:pvIn .35s ease}
+.pstage .pv{height:250px;margin:0 0 6px}
+@keyframes pvIn{from{opacity:0;transform:translateX(24px) scale(.95)}}
+.pv.live i,.pv.live .pvr{animation:pvTile 3.6s cubic-bezier(.2,1.4,.4,1) infinite both}
+.pv.live i:nth-child(2),.pv.live .pvr:nth-of-type(3){animation-delay:.1s}.pv.live i:nth-child(3),.pv.live .pvr:nth-of-type(4){animation-delay:.2s}.pv.live i:nth-child(4),.pv.live .pvr:nth-of-type(5){animation-delay:.3s}
+@keyframes pvTile{0%{opacity:0;transform:translateY(-14px)}12%,92%{opacity:1;transform:none}100%{opacity:0}}
+.pv.live u{animation:pvPress 3.6s ease infinite}
+@keyframes pvPress{0%,36%,48%,100%{transform:none}42%{transform:scale(.9);filter:brightness(1.3)}}
+.phu,.pplus{position:absolute;left:0;right:0;pointer-events:none;opacity:0;font-weight:900}
+.phu{top:30%;font-family:var(--serif);font-size:54px;color:#ffd21f;text-shadow:-2px -2px 0 #2a2320,2px -2px 0 #2a2320,-2px 2px 0 #2a2320,2px 2px 0 #2a2320,0 5px 0 #2a2320;animation:pvHu 3.6s ease infinite}
+.pplus{top:58%;font-size:24px;color:#fff;text-shadow:0 2px 6px #000a;animation:pvPlus 3.6s ease infinite}
+@keyframes pvHu{0%,44%{opacity:0;transform:scale(2.4) rotate(-14deg)}52%,70%{opacity:1;transform:scale(1) rotate(-6deg)}80%,100%{opacity:0;transform:scale(.8)}}
+@keyframes pvPlus{0%,52%{opacity:0;transform:translateY(16px)}62%,76%{opacity:1;transform:none}88%,100%{opacity:0;transform:translateY(-22px)}}
+.devs{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-bottom:12px}
+.devs button{border:0;border-radius:99px;padding:8px 13px;background:#fffefa;color:#2a2320;font-weight:700}
+.devs button.on{background:#ffd978}
+.guide>.wide{width:100%;margin-bottom:12px}
+.guide ol{list-style:none;margin:0;padding:0;text-align:left}
+.guide li{display:flex;gap:12px;align-items:center;background:#fffefa;color:#2a2320;border-radius:16px;padding:12px;margin-bottom:8px;animation:obIn .35s ease both}
+.guide li i{width:44px;height:44px;border-radius:12px;background:#2f8f83;display:grid;place-items:center;flex:none;font-style:normal}
+.guide li i svg{width:26px;height:26px;fill:none;stroke:#fffefa;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.guide li i b{background:#fffefa;color:#c2453a;border-radius:6px;padding:2px 5px;font:900 20px var(--serif)}
+.guide small{display:block;opacity:.65}
+@media (min-width:760px){#onb .obody:has(.pick),#onb .obody:has(.pick)~.ofoot{max-width:680px}.pstage .pv{height:330px}}
+@media (prefers-reduced-motion:reduce){.pv.live *,.pbox,.guide li{animation:none!important}}
 </style></head><body>
 <div id="splash" aria-hidden="true"><style>
 #splash{position:fixed;inset:0;z-index:99999;background:#2f8f83;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;animation:spOut .35s ease 1.75s forwards}
@@ -749,11 +780,32 @@ function myCard(){
     foot:[a?btn("完整戰績","gold wide",()=>detail(a)):null,btn("改名字、頭像","wide",profileSheet)].filter(Boolean)});
 }
 const onHome=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+let installEvt=null;
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEvt=e});
+const DEVS={ios:"iPhone",ipad:"iPad",and:"Android",mac:"Mac",win:"Windows"};
+function myDev(){const u=navigator.userAgent;return /iPhone|iPod/.test(u)?"ios":/iPad/.test(u)||/Mac/.test(u)&&navigator.maxTouchPoints>1?"ipad":/Android/.test(u)?"and":/Mac/.test(u)?"mac":"win"}
+const SHARE='<svg viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4M7 11H5v10h14V11h-2"/></svg>';
+const DOTS='<svg viewBox="0 0 24 24"><path d="M12 5h.01M12 12h.01M12 19h.01"/></svg>';
+const PLUS='<svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM12 8v8M8 12h8"/></svg>';
+const INST='<svg viewBox="0 0 24 24"><path d="M3 4h18v12H3zM8 20h8M12 7v6M9 10l3 3 3-3"/></svg>';
+const APP='<b>中</b>';
+const HOWTO={
+  ios:[["用 Safari 打開這個網址","如果是從 LINE 點開的，先選「用 Safari 開啟」。",APP],["按「分享」","在畫面下面；沒看到就先按網址旁的選單。",SHARE],["選「加入主畫面」","往下滑一點就看得到，再按「加入」。",PLUS]],
+  ipad:[["用 Safari 打開這個網址","",APP],["按右上角的「分享」","",SHARE],["選「加入主畫面」","再按「加入」。",PLUS]],
+  and:[["用 Chrome 打開這個網址","",APP],["按右上角的 ⋮","",DOTS],["選「加到主畫面」","有些手機寫「安裝應用程式」。",PLUS]],
+  mac:[["Safari：上方選單「檔案」","需要 macOS Sonoma 以上。",APP],["選「加入 Dock」","之後從 Dock 點開。",PLUS],["用 Chrome 的話","按網址列右邊的安裝圖示。",INST]],
+  win:[["用 Chrome 或 Edge 打開這個網址","",APP],["Chrome：按網址列右邊的安裝圖示","沒看到就按 ⋮ →「投放、儲存及分享」→「安裝頁面為應用程式」。",INST],["Edge：按 ⋯ →「應用程式」","再選「將此網站安裝為應用程式」。",DOTS]]};
+let devPick=null;
+function installGuide(redraw){
+  const d=devPick||myDev();
+  return el("div",{className:"guide"},
+    el("div",{className:"devs"},...Object.entries(DEVS).map(([k,n])=>btn(n,k===d?"on":"",()=>{devPick=k;redraw()}))),
+    installEvt&&d===myDev()?btn("一鍵安裝","gold wide",async()=>{const e=installEvt;installEvt=null;e.prompt();try{await e.userChoice}catch(x){}redraw()}):"",
+    el("ol",{},...HOWTO[d].map(([t,sub2,ic],i)=>el("li",{style:`animation-delay:${i*.18}s`},el("i",{innerHTML:ic}),el("span",{},el("b",{textContent:t}),sub2?el("small",{textContent:sub2}):"")))));
+}
+const AGAIN="第一次從圖示打開時，可能要再填一次名字。填一樣的名字、按「是我」，戰績就接得回來。";
 function homeSheet(){
-  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.maxTouchPoints>1&&/Mac/.test(navigator.userAgent);
-  const steps=ios?["用 Safari 打開這個網址","按下面的分享按鈕；沒看到就先按網址旁的選單，再按「分享」","往下滑，選「加入主畫面」，按「加入」"]:["用 Chrome 打開這個網址","按右上角的 ⋮","選「加到主畫面」或「安裝應用程式」"];
-  sheet({title:"加到手機主畫面",hint:"加好之後，點圖示就像 App 一樣打開。",body:[el("ol",{className:"steps"},...steps.map(x=>el("li",{textContent:x}))),
-    el("p",{textContent:"第一次從圖示打開時，可能要再填一次名字。填一樣的名字、按「是我」，戰績就接得回來。"})],foot:[btn("知道了","gold wide",closeSheet)]});
+  sheet({title:"裝到主畫面",key:"home",hint:"裝好之後點圖示就能開，像 App 一樣。",body:[installGuide(homeSheet),el("p",{textContent:AGAIN})],foot:[btn("知道了","gold wide",closeSheet)]});
 }
 const openHistory=()=>sheet({title:"歷史戰績",body:historyView(),foot:[btn("完成","gold wide",closeSheet)]});
 function lobbyTable(r,host){
@@ -1409,6 +1461,7 @@ function maybeOnboard(){
 function onboard(){
   const d=onb=el("dialog",{id:"onb"});d.oncancel=e=>e.preventDefault();
   document.body.append(d);d.showModal();
+  const seq=["hi",...(window.__fb&&!onHome()?["home"]:[]),"who","av","pref","done"];
   let step=0, name=myName||"", pic=null, claim=null, moved=true;
   const taken=n=>Object.entries(prof).some(([u,x])=>u!==(db?me:"local")&&x.nick===n);
   const go=n=>{step=n;moved=true;draw()};
@@ -1421,43 +1474,49 @@ function onboard(){
   }
   async function saveWho(){
     try{await saveMe({nick:name.trim(),...(pic?{av:pic}:{})})}catch(e){return draw("沒存成功，請檢查網路再按一次。")}
-    myName=name.trim();lsSet("mjMe",myName);relabel();go(3);
+    myName=name.trim();lsSet("mjMe",myName);relabel();go(step+1);
   }
   function draw(msg){
     const keep=moved?0:d.querySelector(".obody")?.scrollTop||0;
     let title,hint,body=[],next,foot=[];
-    if(step===0){
+    const at=seq[step];
+    if(at==="hi"){
       title="歡迎來到開一桌";hint="打牌只管打，分數交給它。花一分鐘設定一下。";
       body=[el("div",{className:"ohero"},...["開","一","桌"].map(c=>el("i",{textContent:c})))];
       next=btn("開始","gold wide",()=>go(1));
-    }else if(step===1){
+    }else if(at==="home"){
+      title="先裝起來";hint="裝好後從圖示打開再設定，就只要設一次。";
+      body=[installGuide(draw)];
+      next=btn("我裝好了","gold wide",()=>draw("現在關掉這頁，從主畫面的圖示打開「開一桌」。"));
+      foot=[btn("先用網頁版","link",()=>go(step+1))];
+    }else if(at==="who"){
       title="你叫什麼名字？";hint="牌桌和戰績上會顯示這個名字。";
       const input=el("input",{value:name,placeholder:"你的暱稱",maxLength:12,oninput:()=>name=input.value,onkeydown:e=>{if(e.key==="Enter")next.click()}});
       next=btn("下一步","gold wide",()=>{
         const n=name.trim();if(!n)return draw("先打個名字。");
-        if(taken(n)&&claim!==n)return ask("這是你本人嗎？",`已經有人叫「${n}」。如果以前用過這個名字，按「是我」就能接回戰績。`,"是我",()=>{claim=n;const old=prof[uidOf(n)]?.av;if(old&&!pic)pic=old;go(2)});
-        go(2)});
+        if(taken(n)&&claim!==n)return ask("這是你本人嗎？",`已經有人叫「${n}」。如果以前用過這個名字，按「是我」就能接回戰績。`,"是我",()=>{claim=n;const old=prof[uidOf(n)]?.av;if(old&&!pic)pic=old;go(step+1)});
+        go(step+1)});
       body=[input];
-    }else if(step===2){
+    }else if(at==="av"){
       title="選一個頭像";hint="之後在「我的檔案」可以再換。";
       const file=el("input",{type:"file",accept:"image/*",hidden:true,onchange:()=>file.files[0]&&photo(file.files[0])});
       body=[el("img",{className:"av big",src:avURL(pic)||avatarOf(name),alt:""}),avGrid(pic,k=>{pic=k;draw()}),file,
         btn("上傳自己的照片","wide",()=>file.click()),el("p",{textContent:"照片打得開這個 App 的人都看得到。"})];
       next=btn("下一步","gold wide",saveWho);
-    }else if(step===3){
+    }else if(at==="pref"){
       title="照你喜歡的來";hint="只影響你這台手機，之後在「設定」可以改。";
       const tog=(label,sub,on,fn)=>el("button",{className:"otog"+(on?" on":""),onclick:()=>{fn();draw()}},el("span",{},el("b",{textContent:label}),el("small",{textContent:sub})),el("em",{textContent:on?"開":"關"}));
-      body=[el("label",{textContent:"外觀"}),el("div",{className:"skins"},...Object.entries(THEMES).map(([k,[nm,c]])=>el("button",{className:skin===k?"sel":"",onclick:()=>{skin=k;lsSet("mjSkin",k);applySkin();draw()}},skinPreview(k,c),el("b",{textContent:nm})))),
+      body=[el("label",{textContent:"外觀"}),skinPicker(skin,k=>{skin=k;lsSet("mjSkin",k);applySkin();draw()}),
         tog("音效","胡牌時播一小段聲音",!muted,()=>{muted=!muted;lsSet("mjMute",muted?"1":"0");sound("hu")}),
         tog("語音播報","念出每一局，一桌開一台就好",voice,()=>{voice=!voice;lsSet("mjVoice",voice?"1":"0");speak("語音播報開啟")})];
-      next=btn("下一步","gold wide",()=>go(4));
+      next=btn("下一步","gold wide",()=>go(step+1));
     }else{
       title=`準備好了，${name.trim()}`;hint="最後帶你看一次牌桌怎麼用，大概 30 秒。";
       body=[el("div",{className:"ohero"},Object.assign(face(myName),{style:"width:120px;height:120px"}))];
       next=btn("看教學","gold wide",()=>{finish();tour()});
       foot=[btn("直接開始","link",finish)];
     }
-    const dots=el("div",{className:"odots"},...[1,2,3,4].map(i=>el("i",{className:i<=step?"on":""})));
+    const dots=el("div",{className:"odots"},...seq.slice(1).map((x,i)=>el("i",{className:i<step?"on":""})));
     d.replaceChildren(el("div",{className:"ohead"},step?btn("‹ 上一步","link",()=>go(step-1)):el("span"),step?dots:el("span"),el("span")),
       el("div",{className:"obody"+(moved?" in":"")},el("h2",{textContent:title}),el("p",{className:msg?"err":"",textContent:msg||hint}),...body),
       el("div",{className:"ofoot"},next,...foot));
@@ -1914,7 +1973,7 @@ function lobby(v){
     canMake?btn(mine?"重新開一桌":"開房間","gold wide huge",make):null,
     monthRank(),
     btn("歷史戰績","wide lbtn",openHistory),
-    window.__fb&&!onHome()?btn("加到手機主畫面","link homelink",homeSheet):null,
+    window.__fb&&!onHome()?btn("裝到手機或電腦","link homelink",homeSheet):null,
   ].filter(Boolean));
 }
 function createRoom(){
@@ -2346,11 +2405,16 @@ function skinPreview(k,c){
     el("div",{className:"pvt"},tile("1/2",PVS[2]),tile("2/1",PVS[3]),tile("2/3",PVS[1]),tile("3/2",PVS[0],1),el("s",{textContent:"連1"})),
     el("u",{style:`background:${c.accent};color:${c.onaccent};border-color:${c.edge}`,textContent:"胡牌了"}));
 }
+function skinPicker(now,pick){
+  const c=THEMES[now][1], pv=skinPreview(now,c);pv.classList.add("live");
+  return el("div",{className:"pick"},
+    el("div",{className:"plist"},...Object.entries(THEMES).map(([k,[name,t]])=>el("button",{className:k===now?"sel":"",ariaPressed:k===now,onclick:()=>pick(k)},
+      el("i",{style:`background:${k==="b"?"#f4f0e6":t.felt};border-color:${t.accent||"#1c1b19"}`}),el("span",{textContent:name})))),
+    el("div",{className:"pstage"},el("div",{className:"pbox"},pv,el("div",{className:"phu",textContent:"胡！"}),el("div",{className:"pplus",textContent:"+90"})),el("b",{textContent:THEMES[now][0]})));
+}
 function skinSheet(){
   const now=board?boardSkin||skin:skin;
-  sheet({title:"外觀",hint:board?"只換中央螢幕的樣子。":"只換你這台裝置，別人不受影響。",key:"我的檔案",body:[el("div",{className:"skins"},...Object.entries(THEMES).map(([k,[name,c]])=>{
-    return el("button",{className:now===k?"sel":"",onclick:()=>{if(board){boardSkin=k}else skin=k;try{localStorage.setItem(board?"mjSkinB":"mjSkin",k)}catch(e){}render();skinSheet()}},
-      skinPreview(k,c),el("b",{textContent:name}))}))],
+  sheet({title:"外觀",hint:board?"只換中央螢幕的樣子。":"只換你這台裝置，別人不受影響。",key:"我的檔案",body:[skinPicker(now,k=>{if(board){boardSkin=k}else skin=k;try{localStorage.setItem(board?"mjSkinB":"mjSkin",k)}catch(e){}render();skinSheet()})],
     foot:[btn("完成","gold wide",closeSheet)]});
 }
 const skinRow=()=>row("外觀",THEMES[skin][0],skinSheet);
