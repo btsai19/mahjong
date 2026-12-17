@@ -4,8 +4,8 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2f8f83">
-<meta name="apple-mobile-web-app-title" content="麻將">
-<title>麻將記分桌</title>
+<meta name="apple-mobile-web-app-title" content="開一桌">
+<title>開一桌</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-serif-tc@5/900.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5/700.css">
 <style>
@@ -501,6 +501,20 @@ body .steps li{display:list-item;background:none;border:0;margin:0 0 6px;padding
 .net{position:fixed;left:0;right:0;margin:auto;width:max-content;max-width:92vw;bottom:calc(150px + env(safe-area-inset-bottom));z-index:70;border-radius:24px;padding:9px 18px;font-weight:700;background:#2b2320;color:#fffaf0;box-shadow:0 4px 14px #0005}
 .net.bad{background:#c4321f}.net.wait{background:#ffe066;color:#2b2320}.net.ok{background:#1f7a55}
 </style></head><body>
+<div id="splash" aria-hidden="true"><style>
+#splash{position:fixed;inset:0;z-index:99999;background:#2f8f83;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;animation:spOut .35s ease 1.75s forwards}
+#splash.done{display:none}
+#splash .row3{display:flex;gap:12px;perspective:600px}
+#splash i{width:74px;height:98px;border-radius:14px;background:#fffefa;box-shadow:0 9px 0 #1f6b4f,0 14px 24px #0004;display:grid;place-items:center;font:normal 900 46px "Noto Serif TC","Songti TC",serif;color:#2a2320;opacity:0;animation:spDrop .5s cubic-bezier(.2,1.5,.4,1) forwards}
+#splash i:nth-child(1){animation-delay:.1s}#splash i:nth-child(2){animation-delay:.3s;color:#c2453a}#splash i:nth-child(3){animation-delay:.5s}
+#splash p{margin:0;color:#fffefa;font-weight:700;letter-spacing:.35em;text-indent:.35em;opacity:0;animation:spIn .4s ease .95s forwards}
+@keyframes spDrop{from{opacity:0;transform:translateY(-90px) rotateX(70deg)}to{opacity:1;transform:none}}
+@keyframes spIn{to{opacity:.9}}
+@keyframes spOut{to{opacity:0;visibility:hidden}}
+@media (prefers-reduced-motion:reduce){#splash i,#splash p{animation-duration:.01s;animation-delay:0s}#splash{animation-delay:.6s}}
+</style><div class="row3"><i>開</i><i>一</i><i>桌</i></div><p>來打牌囉</p></div>
+<script>(()=>{const s=document.getElementById("splash");try{if(sessionStorage.mjSplash){s.className="done";return}sessionStorage.mjSplash=1}catch(e){}
+const off=()=>s.className="done";s.onclick=off;setTimeout(off,2200)})()</script>
 <div class="app">
 <header><h1 id="title">牌局</h1><small id="sub"></small><button id="tv" type="button" aria-label="數據模式"></button><button id="help" type="button" aria-label="重看教學">?</button></header>
 <div id="note"></div>
