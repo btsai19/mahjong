@@ -2140,7 +2140,7 @@ function lobbySet(){
     ...part("我",row("我的檔案",myName||"名字和頭像",profileSheet),skinRow(),groupRow()),
     ...part("聲音",again(soundRow()),again(voiceRow())),
     ...part("關於 App",row("更新紀錄",NEWS[0].title,newsLog),row("看教學","牌桌怎麼用",()=>{closeSheet();tour()}),
-      window.__fb&&!onHome()?row("裝到手機或電腦","像 App 一樣打開",homeSheet):"",row("開發者版",isDev()?"已解鎖":"需要通行碼",devSheet))],
+      window.__fb?row("裝到手機或電腦","iPhone、iPad、Android、Mac、Windows",homeSheet):"",row("開發者版",isDev()?"已解鎖":"需要通行碼",devSheet))],
     foot:[btn("完成","gold wide",()=>{closeSheet();render()})]});
 }
 document.getElementById("gear").onclick=lobbySet;
