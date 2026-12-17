@@ -2181,6 +2181,7 @@ function groupSheet(){
     btn("換一個圈／開新圈","wide",()=>{closeSheet();g.change()})],foot:[btn("完成","gold wide",closeSheet)]});
 }
 const groupRow=()=>window.__group?row("牌咖圈",`${window.__group.name}・代碼 ${window.__group.code}`,groupSheet):"";
+const reloadApp=()=>location.replace(location.pathname+"?r="+Date.now());
 function lobbySet(){
   const again=r=>{const f=r.onclick;r.onclick=()=>{f();lobbySet()};return r};
   const part=(t,...rows)=>[el("h4",{className:"sec",textContent:t}),el("div",{className:"group"},...rows.filter(Boolean))];
@@ -2188,7 +2189,7 @@ function lobbySet(){
     ...part("我",row("我的檔案",myName||"名字和頭像",profileSheet),skinRow(),groupRow()),
     ...part("聲音",again(soundRow()),again(voiceRow())),
     ...part("關於 App",row("更新紀錄",NEWS[0].title,newsLog),row("看教學","牌桌怎麼用",()=>{closeSheet();tour()}),
-      window.__fb?row("裝到手機或電腦","iPhone、iPad、Android、Mac、Windows",homeSheet):"",row("開發者版",isDev()?"已解鎖":"需要通行碼",devSheet))],
+      window.__fb?row("裝到手機或電腦","iPhone、iPad、Android、Mac、Windows",homeSheet):"",row("開發者版",isDev()?"已解鎖":"需要通行碼",devSheet),row("重新整理","畫面怪怪的就按這個",reloadApp))],
     foot:[btn("完成","gold wide",()=>{closeSheet();render()})]});
 }
 document.getElementById("gear").onclick=lobbySet;
@@ -2678,7 +2679,7 @@ applySkin();
   followLogs();
   booting=false;
   if(!me){note("登入失敗，請重新整理頁面。");render();return}
-  db.collection("rooms").onSnapshot(q=>onRooms(q.docs.map(d=>({...d.data(),id:d.id,code:d.id===me?myCode:undefined})).filter(r=>r.name)),()=>note("讀不到房間，請重新整理。"));
+  db.collection("rooms").onSnapshot(q=>onRooms(q.docs.map(d=>({...d.data(),id:d.id,code:d.id===me?myCode:undefined})).filter(r=>r.name)),()=>{note("讀不到房間。");document.getElementById("note").append(btn("重新整理","wide",reloadApp))});
   maybeTour();
 })();
 </script></body></html>
