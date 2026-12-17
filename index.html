@@ -685,7 +685,7 @@ const start=()=>boot||(boot=(async()=>{
   const before=ls.get("mjGroup");
   if(!before||invited&&invited!==before){
     await gate(F,fs,uid,!!before);
-    history.replaceState(null,"",location.pathname);
+    window.history.replaceState(null,"",location.pathname); // App 裡另有叫 history 的函式
     // 換了圈就整頁重開，舊圈的暱稱和牌局不會帶過去
     if(before&&ls.get("mjGroup")!==before){location.reload();await new Promise(()=>{})}
   }
