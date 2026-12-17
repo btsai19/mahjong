@@ -591,21 +591,39 @@ body.lobby #view{display:flex;flex-direction:column;gap:12px}
 .gbox .gerr:not(:empty){background:#fffefa;color:#b3352a;border-radius:12px;padding:8px;margin-top:14px;font-weight:700}
 .gbox .glink{background:none;border:0;color:inherit;margin-top:8px}
 .gcode{font:800 2.6rem var(--num);letter-spacing:.2em;text-align:center;padding:18px 0}
+@media (display-mode:standalone) and (pointer:coarse){body:not(.board) .app{padding-top:calc(env(safe-area-inset-top) + 30px)}}
 </style></head><body>
 <div id="splash" aria-hidden="true"><style>
-#splash{position:fixed;inset:0;z-index:99999;background:#2f8f83;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;animation:spOut .35s ease 1.75s forwards}
+#splash{position:fixed;inset:0;z-index:99999;background:#2f8f83;overflow:hidden;animation:spOut .35s ease 3.3s forwards}
 #splash.done{display:none}
-#splash .row3{display:flex;gap:12px;perspective:600px}
-#splash i{width:74px;height:98px;border-radius:14px;background:#fffefa;box-shadow:0 9px 0 #1f6b4f,0 14px 24px #0004;display:grid;place-items:center;font:normal 900 46px "Noto Serif TC","Songti TC",serif;color:#2a2320;opacity:0;animation:spDrop .5s cubic-bezier(.2,1.5,.4,1) forwards}
-#splash i:nth-child(1){animation-delay:.1s}#splash i:nth-child(2){animation-delay:.3s;color:#c2453a}#splash i:nth-child(3){animation-delay:.5s}
-#splash p{margin:0;color:#fffefa;font-weight:700;letter-spacing:.35em;text-indent:.35em;opacity:0;animation:spIn .4s ease .95s forwards}
+#splash .stage{position:absolute;inset:0;animation:spShake .42s linear 2.02s}
+#splash .row3{position:absolute;left:0;right:0;top:calc(50% - 70px);display:flex;justify-content:center;gap:12px;perspective:600px;animation:spUp .45s cubic-bezier(.6,0,.3,1) 1.3s forwards}
+#splash .row3 i{width:74px;height:98px;border-radius:14px;background:#fffefa;box-shadow:0 9px 0 #1f6b4f,0 14px 24px #0004;display:grid;place-items:center;font:normal 900 46px "Noto Serif TC","Songti TC",serif;color:#2a2320;opacity:0;animation:spDrop .5s cubic-bezier(.2,1.5,.4,1) forwards}
+#splash .row3 i:nth-child(1){animation-delay:.1s}#splash .row3 i:nth-child(2){animation-delay:.3s;color:#c2453a}#splash .row3 i:nth-child(3){animation-delay:.5s}
+#splash .row3 i:nth-child(n){will-change:transform}
+#splash p{position:absolute;left:0;right:0;top:calc(50% + 56px);margin:0;text-align:center;color:#fffefa;font-weight:700;letter-spacing:.35em;text-indent:.35em;opacity:0;animation:spSub .75s ease .85s forwards}
+#splash .slam{position:absolute;left:50%;top:56%;width:0;height:0}
+#splash .tile{position:absolute;left:-55px;top:-72px;width:110px;height:144px;border-radius:20px;background:#fffefa;border:4px solid #2a2320;box-sizing:border-box;box-shadow:0 14px 0 #1f6b4f,0 16px 0 3px #2a2320;display:grid;place-items:center;font:900 70px "Noto Serif TC","Songti TC",serif;color:#c2453a;opacity:0;animation:spTile .55s cubic-bezier(.5,0,.9,.4) 1.5s forwards,spZoom .55s cubic-bezier(.6,0,.8,.3) 2.9s forwards}
+#splash .hand{position:absolute;left:-92px;top:-178px;width:300px;height:220px;opacity:0;animation:spHand .55s cubic-bezier(.5,0,.9,.4) 1.5s forwards,spLeave .4s ease-in 2.4s forwards}
+#splash .hand svg{width:100%;height:100%;display:block;overflow:visible}
+#splash .ring{position:absolute;left:-90px;top:-20px;width:180px;height:120px;border-radius:50%;border:6px solid #ffd978;opacity:0;animation:spRing .6s ease-out 2.02s}
+#splash .ring+.ring{animation-delay:2.14s;border-color:#fffefa}
+#splash .zimo{position:absolute;left:0;right:0;top:calc(56% + 108px);text-align:center;font:900 56px "Noto Serif TC","Songti TC",serif;color:#ffd978;text-shadow:-3px -3px 0 #2a2320,3px -3px 0 #2a2320,-3px 3px 0 #2a2320,3px 3px 0 #2a2320,0 8px 0 #2a2320;opacity:0;animation:spZimo .9s cubic-bezier(.2,1.6,.4,1) 2.05s forwards}
 @keyframes spDrop{from{opacity:0;transform:translateY(-90px) rotateX(70deg)}to{opacity:1;transform:none}}
-@keyframes spIn{to{opacity:.9}}
+@keyframes spSub{0%{opacity:0}40%,60%{opacity:.9}100%{opacity:0}}
+@keyframes spUp{to{transform:translateY(-150px) scale(.72)}}
+@keyframes spHand{0%{opacity:0;transform:translate(130px,-150px) scale(1.5)}25%{opacity:1}60%{opacity:1;transform:translate(34px,-120px) scale(1.55) rotate(-8deg)}100%{opacity:1;transform:none}}
+@keyframes spTile{0%{opacity:0;transform:translate(130px,-150px) scale(1.5)}25%{opacity:1}60%{opacity:1;transform:translate(34px,-120px) scale(1.55) rotate(-8deg)}92%{opacity:1;transform:translateY(4px) scale(1.04,.94)}100%{opacity:1;transform:none}}
+@keyframes spLeave{from{opacity:1;transform:none}to{opacity:0;transform:translate(150px,-170px) scale(1.15)}}
+@keyframes spShake{0%,100%{transform:none}12%{transform:translate(0,14px)}28%{transform:translate(-9px,-7px)}46%{transform:translate(8px,5px)}66%{transform:translate(-4px,-2px)}84%{transform:translate(2px,1px)}}
+@keyframes spRing{0%{opacity:1;transform:scale(.4)}100%{opacity:0;transform:scale(3.2)}}
+@keyframes spZimo{0%{opacity:0;transform:scale(2.6) rotate(-12deg)}45%,100%{opacity:1;transform:rotate(-5deg)}}
+@keyframes spZoom{from{opacity:1;transform:none}to{opacity:0;transform:scale(9)}}
 @keyframes spOut{to{opacity:0;visibility:hidden}}
-@media (prefers-reduced-motion:reduce){#splash i,#splash p{animation-duration:.01s;animation-delay:0s}#splash{animation-delay:.6s}}
-</style><div class="row3"><i>開</i><i>一</i><i>桌</i></div><p>來打牌囉</p></div>
+@media (prefers-reduced-motion:reduce){#splash .row3,#splash .stage{animation:none}#splash .row3 i{animation-duration:.01s;animation-delay:0s}#splash p,#splash .slam,#splash .zimo{display:none}#splash{animation-delay:.6s}}
+</style><div class="stage"><div class="row3"><i>開</i><i>一</i><i>桌</i></div><p>來打牌囉</p><div class="slam"><i class="ring"></i><i class="ring"></i><div class="tile">中</div><div class="hand"><svg viewBox="0 0 300 220" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M150 84 L104 150" stroke="#2a2320" stroke-width="33"/><path d="M150 84 L104 150" stroke="#f3c39a" stroke-width="26"/><path d="M520 -250 L600 -180 L214 112 L160 56 Z" fill="#35506b" stroke="#2a2320" stroke-width="5"/><path d="M160 56 L214 112 L196 128 L142 74 Z" fill="#fffefa" stroke="#2a2320" stroke-width="5"/><path d="M150 66 C112 70 90 96 92 128 C112 156 154 160 190 120 Z" fill="#f3c39a" stroke="#2a2320" stroke-width="5"/><path d="M128 96 Q76 104 62 160" stroke="#2a2320" stroke-width="34"/><path d="M128 96 Q76 104 62 160" stroke="#f3c39a" stroke-width="27"/><path d="M152 116 Q116 130 100 178" stroke="#2a2320" stroke-width="34"/><path d="M152 116 Q116 130 100 178" stroke="#f3c39a" stroke-width="27"/><path d="M172 128 Q152 142 140 172" stroke="#2a2320" stroke-width="29"/><path d="M172 128 Q152 142 140 172" stroke="#f3c39a" stroke-width="22"/><path d="M64 150 l-3 11" stroke="#fbe3d0" stroke-width="13"/><path d="M101 167 l-4 11" stroke="#fbe3d0" stroke-width="13"/></svg></div></div><div class="zimo">自摸！</div></div></div>
 <script>(()=>{const s=document.getElementById("splash");try{if(sessionStorage.mjSplash){s.className="done";return}sessionStorage.mjSplash=1}catch(e){}
-const off=()=>s.className="done";s.onclick=off;setTimeout(off,2200)})()</script>
+const off=()=>s.className="done";s.onclick=off;setTimeout(off,matchMedia("(prefers-reduced-motion:reduce)").matches?1000:3650)})()</script>
 <div class="app">
 <header><h1 id="title">牌局</h1><small id="sub"></small><button id="tv" type="button" aria-label="數據模式"></button><button id="help" type="button" aria-label="重看教學">?</button><button id="gear" type="button" aria-label="設定">⚙︎ 設定</button></header>
 <div id="note"></div>
@@ -2496,6 +2514,7 @@ let skin=readSkin("mjSkin")||"c", boardSkin=readSkin("mjSkinB");
 function applySkin(){
   const k=board?boardSkin||skin:skin;document.body.dataset.skin=k;
   for(const [n,v] of Object.entries(THEMES[k][1]))document.body.style.setProperty("--"+n,v);
+  const bg=THEMES[k][1].felt||"#f4f0e6";document.querySelector("meta[name=theme-color]")?.setAttribute("content",bg);document.documentElement.style.background=bg;
 }
 // 外觀預覽：每一種都畫成自己的牌局畫面縮小版
 const PVS=[["東","小明","+120"],["南","阿華","-40"],["西","小美","+60"],["北","大雄","-140"]];
