@@ -1,6 +1,10 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2f8f83">
+<meta name="apple-mobile-web-app-title" content="麻將">
 <title>麻將記分桌</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-serif-tc@5/900.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5/700.css">
@@ -56,6 +60,7 @@ input.shake{animation:shake .5s;border:2px solid #d8462f!important}
 .err{color:#d8462f;font-weight:800;min-height:1.4em;margin:8px 0 0;text-align:center}
 body .lbtn{background:#fffaef;color:#2a231f;border:3px solid #2a231f;box-shadow:0 4px 0 #2a231f;font-weight:800}
 .ltable .felt small{color:#fff}
+body .homelink{display:block;margin:8px auto;color:inherit;text-decoration:underline}.steps{padding-left:1.3em;line-height:1.7}.steps li{margin-bottom:8px}
 .empty{text-align:center;padding:48px 0}
 .loader{text-align:center;padding:56px 8px}.loader p{color:inherit;opacity:.9;font-weight:700}
 .ltrack{position:relative;height:14px;max-width:280px;margin:34px auto 16px;border-radius:99px;background:#0000002e}
@@ -705,6 +710,13 @@ function myCard(){
     el("div",{style:"display:flex;justify-content:center;margin:0 0 12px"},Object.assign(face(myName),{style:"width:96px;height:96px"})),
     el("div",{className:"stats"},...[now==null?null:stat("本場",sign(now),cls(now)),stat("累計分數",sign(a?.total||0),cls(a?.total||0)),stat("胡牌率",pct(a?.win||0,a?.hands||0)),stat("自摸",(a?.zimo||0)+" 次"),stat("放槍",(a?.deal||0)+" 次"),stat("稱號",titlesOf(myName))].filter(Boolean))],
     foot:[a?btn("完整戰績","gold wide",()=>detail(a)):null,btn("改名字、頭像","wide",profileSheet)].filter(Boolean)});
+}
+const onHome=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+function homeSheet(){
+  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.maxTouchPoints>1&&/Mac/.test(navigator.userAgent);
+  const steps=ios?["用 Safari 打開這個網址","按下面的分享按鈕；沒看到就先按網址旁的選單，再按「分享」","往下滑，選「加入主畫面」，按「加入」"]:["用 Chrome 打開這個網址","按右上角的 ⋮","選「加到主畫面」或「安裝應用程式」"];
+  sheet({title:"加到手機主畫面",hint:"加好之後，點圖示就像 App 一樣打開。",body:[el("ol",{className:"steps"},...steps.map(x=>el("li",{textContent:x}))),
+    el("p",{textContent:"第一次從圖示打開時，可能要再填一次名字。填一樣的名字、按「是我」，戰績就接得回來。"})],foot:[btn("知道了","gold wide",closeSheet)]});
 }
 const openHistory=()=>sheet({title:"歷史戰績",body:historyView(),foot:[btn("完成","gold wide",closeSheet)]});
 function lobbyTable(r,host){
@@ -1794,6 +1806,7 @@ function lobby(v){
     canMake?btn(mine?"重新開一桌":"開房間","gold wide huge",make):null,
     monthRank(),
     btn("歷史戰績","wide lbtn",openHistory),
+    window.__fb&&!onHome()?btn("加到手機主畫面","link homelink",homeSheet):null,
   ].filter(Boolean));
 }
 function createRoom(){
@@ -1902,7 +1915,7 @@ function maybeProfile(){
 const avGrid=(cur,pick)=>el("div",{className:"avgrid"},...AVK.map(k=>el("button",{className:cur===k?"on":"",ariaLabel:k,onclick:()=>pick(k)},el("img",{src:avURL(k),alt:k}))));
 function avatarPicker(cur,done,back){sheet({title:"選頭像",back,body:[avGrid(cur,done)]})}
 function profileSheet(){
-  let name=myDoc.nick||myName||"", pic=myDoc.av||null;
+  let name=myDoc.nick||myName||"", pic=myDoc.av||null, claim=null;
   const taken=n=>Object.entries(prof).some(([u,x])=>u!==(db?me:"local")&&x.nick===n);
   function form(msg){
     const input=el("input",{value:name,placeholder:"你的名字",maxLength:12,oninput:()=>name=input.value});
@@ -1938,7 +1951,7 @@ function profileSheet(){
   }
   async function save(){
     const n=name.trim();if(!n)return form("先打個名字。");
-    if(taken(n))return form("這個名字有人用了。");
+    if(taken(n)&&claim!==n)return ask("這是你本人嗎？",`已經有人叫「${n}」。如果是你換手機，或從主畫面打開，按「是我」就能接回戰績。`,"是我",()=>{claim=n;save()});
     const old=myDoc.nick||myName, switching=S.players.includes(n)||history().some(g=>g.names.includes(n));
     let aka=(myDoc.aka||[]).filter(a=>a!==n);
     if(old&&old!==n&&!switching)aka=[...new Set([...aka,old])];
