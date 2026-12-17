@@ -610,6 +610,10 @@ body[data-skin=d] header::after{content:"</> DEVELOPER";display:block;width:max-
 body[data-skin=d][data-tab=table],body[data-skin=d][data-tab=setup],body[data-skin=d].board{background:linear-gradient(#7cffb20d 1px,#0000 1px) 0 0/100% 26px,linear-gradient(90deg,#7cffb20d 1px,#0000 1px) 0 0/26px 100%,var(--felt)}
 body[data-skin=d] .seat,body[data-skin=d] .bseat{box-shadow:0 0 14px #7cffb255,0 6px 0 var(--under)}
 @keyframes devflow{to{background-position:300% 0}}
+body #net{position:fixed;top:calc(env(safe-area-inset-top) + 2px);left:10px;z-index:50;display:flex;align-items:center;gap:5px;width:auto;min-height:0;margin:0;padding:2px 8px;border:0;border-radius:99px;background:#000a;color:#fff;font-size:.62rem;font-weight:700;box-shadow:none}
+#net::before{content:"";width:7px;height:7px;border-radius:50%;background:#3ddc84}#net.wait::before{background:#ffd21f;animation:netb 1s ease-in-out infinite alternate}#net.off::before{background:#ff4d3d}@keyframes netb{to{opacity:.35}}
+/* iPhone 會在最上緣套霧化：放一條跟桌布同色的實心底 */
+@media (pointer:coarse){body:not(.board)::before{content:"";position:fixed;top:0;left:0;right:0;height:calc(env(safe-area-inset-top) + 5px);background:var(--felt,#2f8f83);z-index:40;pointer-events:none}}
 </style></head><body>
 <div id="splash" aria-hidden="true"><style>
 #splash{position:fixed;inset:0;z-index:99999;background:#2f8f83;overflow:hidden;animation:spOut .35s ease 3.3s forwards}
@@ -711,6 +715,39 @@ function gate(F,fs,uid,canCancel){return new Promise(done=>{
     err,canCancel?mk("button",{className:"glink",textContent:"取消",onclick:()=>{d.close();d.remove()}}):""));
   document.body.append(d);d.showModal();
 })}
+// 原本的圈要輸入通行碼，由資料庫規則比對
+async function lock(F,fs,uid){
+  let k;try{k=await F.getDoc(F.doc(fs,"keys/"+uid))}catch(e){return}
+  if(k.exists())return;
+  while(document.getElementById("splash")&&document.getElementById("splash").className!=="done")await new Promise(r=>setTimeout(r,200));
+  await new Promise(done=>{
+    const mk=(t,p={})=>Object.assign(document.createElement(t),p);
+    const d=mk("dialog",{id:"gate"});d.oncancel=e=>e.preventDefault();
+    const box=mk("div",{className:"gbox"}), err=mk("p",{className:"gerr"});
+    const input=mk("input",{placeholder:"圈密碼（8 碼）",maxLength:8,autocapitalize:"characters",autocomplete:"off"});
+    let busy=false;
+    const go=async()=>{if(busy)return;busy=true;err.textContent="";
+      try{await F.setDoc(F.doc(fs,"keys/"+uid),{code:input.value.trim().toUpperCase()});d.close();d.remove();done()}
+      catch(e){err.textContent=e.code==="permission-denied"?"密碼不對，再問一下朋友。":"連不上，檢查網路後再按一次。"}busy=false};
+    input.onkeydown=e=>{if(e.key==="Enter")go()};
+    box.append(mk("h2",{textContent:"原本的圈上鎖了"}),mk("p",{textContent:"輸入圈密碼，這台裝置只要輸入一次。"}),input,mk("button",{className:"gmain",textContent:"進去",onclick:go}),err,
+      mk("button",{className:"glink",textContent:"換一個圈",onclick:()=>gate(F,fs,uid,true).then(()=>{if(ls.get("mjGroup")!==HOME)location.replace(location.pathname)})}));
+    d.append(box);document.body.append(d);d.showModal();
+  });
+}
+// 右上角的燈：綠＝已連線，黃＝連線中或同步中，紅＝沒連到
+const net=(()=>{
+  const n=document.createElement("button");n.id="net";n.type="button";
+  let state="wait",timer=null;
+  const T={ok:["已連線","畫面是最新的。"],wait:["同步中","正在跟資料庫同步。"],off:["沒連線","現在的畫面可能不是最新的，檢查網路。"]};
+  const set=s=>{if(!navigator.onLine)s="off";
+    if(s!=="wait"){clearTimeout(timer);timer=null}else if(!timer)timer=setTimeout(()=>{timer=null;set("off")},10000);
+    state=s;n.className=s;n.textContent=T[s][0];n.setAttribute("aria-label","連線狀態："+T[s][0])};
+  n.onclick=()=>{n.textContent=T[state][1];setTimeout(()=>n.textContent=T[state][0],2500)};
+  addEventListener("offline",()=>set("off"));addEventListener("online",()=>set("wait"));
+  document.body.append(n);set("wait");
+  return {set,watch(F,ref){F.onSnapshot(ref,{includeMetadataChanges:true},s=>set(s.metadata.fromCache||s.metadata.hasPendingWrites?"wait":"ok"),()=>set("off"))}};
+})();
 let boot=null;
 const start=()=>boot||(boot=(async()=>{
   const {A,U,F}=window.__fb;
@@ -727,12 +764,15 @@ const start=()=>boot||(boot=(async()=>{
   }
   const g=ls.get("mjGroup");
   window.__group={code:g,name:ls.get("mjGroupName")||"牌咖圈",change:()=>gate(F,fs,uid,true).then(()=>{if(ls.get("mjGroup")!==g)location.replace(location.pathname)})};
-  return {F,fs,uid,pre:g===HOME?"":`groups/${g}/`};
-})());
+  if(g===HOME)await lock(F,fs,uid);
+  const pre=g===HOME?"":`groups/${g}/`;
+  net.watch(F,F.doc(fs,pre+"members/"+uid));
+  return {F,fs,uid,pre};
+})().catch(e=>{net.set("off");boot=null;throw e}));
 const wrap=s=>({id:s.id,exists:s.exists(),data:()=>s.data(),metadata:s.metadata});
 const api=({F,fs,uid,pre})=>({
   db:{
-    doc:p=>{const r=F.doc(fs,pre+p);return {
+    doc:p=>{const r=F.doc(fs,(/^(dev)?keys\//.test(p)?"":pre)+p);return {
       get:async()=>wrap(await F.getDoc(r)), set:d=>F.setDoc(r,d), delete:()=>F.deleteDoc(r),
       onSnapshot:(cb,err)=>F.onSnapshot(r,s=>cb(wrap(s)),err)}},
     collection:p=>({onSnapshot:(cb,err)=>F.onSnapshot(F.collection(fs,pre+p),q=>cb({docs:q.docs.map(wrap)}),err)})
@@ -923,7 +963,7 @@ function installGuide(redraw){
     installEvt&&d===myDev()?btn("一鍵安裝","gold wide",async()=>{const e=installEvt;installEvt=null;e.prompt();try{await e.userChoice}catch(x){}redraw()}):"",
     el("ol",{},...HOWTO[d].map(([t,sub2,ic],i)=>el("li",{style:`animation-delay:${i*.18}s`},el("i",{innerHTML:ic}),el("span",{},el("b",{textContent:t}),sub2?el("small",{textContent:sub2}):"")))));
 }
-const AGAIN=()=>`第一次從圖示打開時，可能要重新輸入圈代碼${window.__group?"「"+window.__group.code+"」":""}和名字。填一樣的名字、按「是我」，戰績就接得回來。`;
+const AGAIN=()=>`第一次從圖示打開時，可能要重新輸入圈代碼${window.__group?"「"+window.__group.code+"」":""}、圈密碼和名字。填一樣的名字、按「是我」，戰績就接得回來。`;
 function homeSheet(){
   sheet({title:"裝到主畫面",key:"home",hint:"裝好之後點圖示就能開，像 App 一樣。",body:[installGuide(homeSheet),el("p",{textContent:AGAIN()})],foot:[btn("知道了","gold wide",closeSheet)]});
 }
@@ -1575,6 +1615,7 @@ const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 // 更新紀錄：每次發佈在最上面加一則（id 要唯一）
 const NEWS=[
+  {id:"2026-12-17d",date:"12/17",title:"上鎖了，多了連線燈",items:["原本的圈要輸入圈密碼（每台裝置一次）","房間密碼改由資料庫檢查","上方小燈：綠色已連線、黃色同步中、紅色沒連線"]},
   {id:"2026-12-17c",date:"12/17",title:"開桌一個畫面搞定",items:["點朋友就入座，不用一步步填","底台、圈數、密碼收在「更多設定」，會記住上次的","設定分成「我」「聲音」「關於 App」"]},
   {id:"2026-12-17b",date:"12/17",title:"更新公告、自摸開場",items:["開場多了一手自摸拍牌","有新功能時會跳一次公告","設定裡可以看過去的更新紀錄","調整主畫面版最上面的間距"]},
   {id:"2026-12-17a",date:"12/17",title:"牌咖圈、加到主畫面",items:["不同群的朋友可以各開一個圈，資料分開","手機、平板、電腦的安裝教學","電腦和 iPad 版面變寬"]}
@@ -1981,9 +2022,8 @@ function awards(){
 }
 
 /* ---------- 開局設定 ---------- */
-const isDev=()=>lsGet("mjDev")==="1";
+const isDev=()=>lsGet("mjDev")==="2";
 const devName=n=>Object.values(prof).some(x=>x.dev&&x.nick===n)||(isDev()&&n===myName);
-const DEVHASH="8ba956d59faef432e6c32d85154feaafc2250da11a8f6b80d25fcaafd75768cd";
 function setSkin(k){skin=k;try{localStorage.setItem("mjSkin",k)}catch(e){}render()}
 function devSheet(){
   if(isDev())return sheet({title:"開發者版",hint:"專屬外觀已解鎖，別人也會看到你的頭像有發光框。",key:"set",body:[],foot:[
@@ -1991,9 +2031,9 @@ function devSheet(){
     btn("這台取消開發者身分","link",async()=>{try{localStorage.removeItem("mjDev")}catch(e){}setSkin("c");try{await saveMe({dev:false})}catch(e){}closeSheet()})]});
   const input=el("input",{placeholder:"通行碼",maxLength:16,autocapitalize:"characters",autocomplete:"off"}),msg=el("p",{className:"err",role:"alert"});
   const go=async()=>{
-    const h=[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode("kyz:"+input.value.trim().toUpperCase())))].map(x=>x.toString(16).padStart(2,"0")).join("");
-    if(h!==DEVHASH){msg.textContent="通行碼不對";return buzz(input)}
-    try{localStorage.setItem("mjDev","1")}catch(e){}
+    try{await db.doc("devkeys/"+me).set({code:input.value.trim().toUpperCase()})}
+    catch(e){msg.textContent=e.code==="permission-denied"?"通行碼不對":"連不上，再試一次";return buzz(input)}
+    try{localStorage.setItem("mjDev","2")}catch(e){}
     try{await saveMe({dev:true})}catch(e){}
     setSkin("d");devSheet();
   };
@@ -2114,12 +2154,20 @@ let ending=null, followLogs=()=>{}, keepFocus=false, waitingFor=null, firstRooms
 const buzz=i=>{i.classList.remove("shake");void i.offsetWidth;i.classList.add("shake");navigator.vibrate?.([60,40,60]);i.focus()};
 const hostName=r=>prof[r.id]?.nick||names[r.id]||"房主";
 const knownNames=()=>[...new Set([...(cur?.allow||[]).map(u=>prof[u]?.nick).filter(Boolean),...history().flatMap(g=>g.names).map(alias)])].filter(n=>!/^玩家\d$/.test(n)).slice(0,16);
-const saveRoom=(r,patch)=>{const {id,...data}={...r,...patch};return db.doc("rooms/"+id).set(data)};
+// 房間密碼另外存，只有房主讀得到
+let myCode="";
+const keyDoc=()=>db.doc("rooms/"+me+"/key/k");
+async function loadCode(){
+  try{const k=await keyDoc().get();if(k.exists)myCode=k.data().code;else{myCode=String(Math.floor(1000+Math.random()*9000));await keyDoc().set({code:myCode})}}catch(e){return}
+  if(cur&&cur.id===me){cur.code=myCode;render()}
+}
+const saveRoom=(r,patch)=>{const {id,code,...data}={...r,...patch};return db.doc("rooms/"+id).set(data)};
 function enterRoom(r){
   cur=r;waitingFor=null;S=fresh();ready=false;loaded=false;tab="table";lastSeats=null;lastStreak=0;
   for(const k in shown)delete shown[k];
   try{localStorage.setItem("mjRoom",JSON.stringify({id:r.id,day:dayKey()}))}catch(e){}
   closeSheet();watch();render();
+  if(r.id===me){r.code=myCode;loadCode()}
 }
 function leaveRoom(){
   cur=null;if(unsub)unsub();unsub=null;S=fresh();ready=false;loaded=false;
@@ -2169,9 +2217,9 @@ async function createRoom(){
   let rules;try{rules=JSON.parse(localStorage.getItem("mjRules"))}catch(e){}
   const first=Object.assign(fresh(),rules||{},{rev:Math.random().toString(36).slice(2)});
   sheet({title:"開房中…",body:[]});
-  try{await saveRoom(r,{});await db.doc(statePath(r)).set({json:JSON.stringify(first)})}
+  try{await saveRoom(r,{});await db.doc("rooms/"+me+"/key/k").set({code:r.code});await db.doc(statePath(r)).set({json:JSON.stringify(first)})}
   catch(e){return sheet({title:"開房失敗",hint:"你可能只有觀看權限。",body:[],foot:[btn("完成","gold wide",closeSheet)]})}
-  rooms=[r,...rooms.filter(x=>x.id!==me)];enterRoom(r);
+  myCode=r.code;rooms=[r,...rooms.filter(x=>x.id!==me)];enterRoom(r);
   // 等第一次讀到資料再開設定
   const go=setInterval(()=>{if(ready){clearInterval(go);setup()}else if(cur?.id!==me)clearInterval(go)},100);
 }
@@ -2182,8 +2230,9 @@ function tapRoom(r){
   const err=el("p",{className:"err",role:"alert"});
   code.oninput=()=>{err.textContent="";code.classList.remove("shake")};
   const form=msg=>sheet({title:`加入「${r.name}」`,key:"我的檔案",hint:msg||`輸入密碼，再等 ${hostName(r)} 同意。`,body:[code,err],foot:[btn("送出","gold wide",async()=>{
-    if(code.value!==r.code){code.value="";err.textContent="密碼不對，再試一次";buzz(code);return}
     if(!myName){return profileSheet()}
+    try{await db.doc("rooms/"+r.id+"/knock/"+me).set({code:code.value,at:Date.now()})}
+    catch(e){if(e.code!=="permission-denied")return form("送不出去，檢查網路後再試。");code.value="";err.textContent="密碼不對，再試一次";buzz(code);return}
     try{await saveMe({join:{room:r.id,at:Date.now()}})}catch(e){return form("送不出去，你可能只有觀看權限。")}
     waitingFor=r.id;closeSheet();render();
   }),btn("只觀看","link",()=>enterRoom(r))]});
@@ -2191,11 +2240,16 @@ function tapRoom(r){
 }
 // 房主這邊：有人要加入
 const asked=new Set();
+const knocked=new Set(), knocking=new Set();
 function joinPrompts(){
   if(!cur||cur.id!==me||$("ask").open||touring)return;
   for(const [u,x] of Object.entries(prof)){
     const j=x.join, key=u+j?.at;
     if(!j||j.room!==me||(cur.allow||[]).includes(u)||j.at<cur.at||(cur.deny||{})[u]>=j.at||asked.has(key))continue;
+    if(!knocked.has(key)){
+      if(!knocking.has(key)){knocking.add(key);db.doc("rooms/"+me+"/knock/"+u).get().then(k=>{if(k.exists&&k.data().code===myCode){knocked.add(key);joinPrompts()}}).catch(()=>{}).finally(()=>knocking.delete(key))}
+      continue;
+    }
     asked.add(key);
     const a=$("ask"), done=async patch=>{a.close();try{await saveRoom(cur,patch)}catch(e){note("沒有存成功，請再試。")}setTimeout(joinPrompts,300)};
     a.replaceChildren(el("h2",{textContent:`${x.nick||"有人"} 想加入`}),el("p",{textContent:`要讓他進「${cur.name}」嗎？`}),
@@ -2229,6 +2283,7 @@ async function setAccess(next){
     const r={...cur,...next};
     if(statePath(r)!==from){await chain;await db.doc(statePath(r)).set({json:JSON.stringify(S)})}
     cur=r;await saveRoom(r,{});
+    if(next.code&&next.code!==myCode){myCode=next.code;await keyDoc().set({code:myCode})}
     if(statePath(r)!==from)watch();else status();
     render();
   }catch(e){cur=old;note("權限沒改成功，請再試一次。")}
@@ -2569,7 +2624,7 @@ const THEMES={
   e:["電動麻將桌",{felt:"#0b0f16",felttext:"#e8f6ff",feltmute:"#8fb6c4",tile:"#1b2231",tileink:"#eef6ff",edge:"#35e0cf",under:"#0f5f58",hot:"#33290f",accent:"#18c7b5",onaccent:"#041412"}],
   o:["老麻將館",{felt:"#6b4226",felttext:"#f7ead0",feltmute:"#e3c9a0",tile:"#f4e8cc",tileink:"#33200f",edge:"#33200f",under:"#2f6b4f",hot:"#f3d489",accent:"#a3301f",onaccent:"#f7ead0"}],
   d:["開發者版",{felt:"#0b0b14",felttext:"#eafff3",feltmute:"#8fd9b6",tile:"#161625",tileink:"#f2fff8",edge:"#7cffb2",under:"#6a4cff",hot:"#2a2150",accent:"#7cffb2",onaccent:"#08130d"}]};
-const readSkin=k=>{try{const x=localStorage.getItem(k);return THEMES[x]&&(x!=="d"||localStorage.getItem("mjDev")==="1")?x:null}catch(e){return null}};
+const readSkin=k=>{try{const x=localStorage.getItem(k);return THEMES[x]&&(x!=="d"||localStorage.getItem("mjDev")==="2")?x:null}catch(e){return null}};
 let skin=readSkin("mjSkin")||"c", boardSkin=readSkin("mjSkinB");
 function applySkin(){
   const k=board?boardSkin||skin:skin;document.body.dataset.skin=k;
@@ -2623,7 +2678,7 @@ applySkin();
   followLogs();
   booting=false;
   if(!me){note("登入失敗，請重新整理頁面。");render();return}
-  db.collection("rooms").onSnapshot(q=>onRooms(q.docs.map(d=>({...d.data(),id:d.id})).filter(r=>r.name&&r.code)),()=>note("讀不到房間，請重新整理。"));
+  db.collection("rooms").onSnapshot(q=>onRooms(q.docs.map(d=>({...d.data(),id:d.id,code:d.id===me?myCode:undefined})).filter(r=>r.name)),()=>note("讀不到房間，請重新整理。"));
   maybeTour();
 })();
 </script></body></html>
