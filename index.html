@@ -581,6 +581,16 @@ body.lobby #view{display:flex;flex-direction:column;gap:12px}
   body.lobby .felt{font-size:1.25rem}
   body.lobby .lmain>.wide{max-width:560px;align-self:center;width:100%}
 }
+#gate{border:0;border-radius:0;margin:0;padding:0;width:100%;height:100%;max-width:none;max-height:none;background:#2f8f83;color:#fffefa;overflow:auto}
+#gate[open]{display:flex}
+.gbox{margin:auto;width:100%;max-width:400px;box-sizing:border-box;padding:24px 20px;text-align:center}
+.gbox h2{font-size:26px;margin:0 0 6px}.gbox p{margin:0 0 8px;color:inherit}.gbox h3{font-size:1rem;margin:22px 0 8px;text-align:left}
+.gbox input{width:100%;box-sizing:border-box;font-size:20px;text-align:center;padding:12px;border-radius:14px;border:0;background:#fffefa;color:#2a2320;margin-bottom:8px}
+.gbox button{width:100%;border-radius:16px;padding:13px;font-weight:800;font-size:1.05rem;border:3px solid #2a2320}
+.gbox .gmain{background:#d8462f;color:#fff}.gbox .gsub{background:#fffefa;color:#2a2320}
+.gbox .gerr:not(:empty){background:#fffefa;color:#b3352a;border-radius:12px;padding:8px;margin-top:14px;font-weight:700}
+.gbox .glink{background:none;border:0;color:inherit;margin-top:8px}
+.gcode{font:800 2.6rem var(--num);letter-spacing:.2em;text-align:center;padding:18px 0}
 </style></head><body>
 <div id="splash" aria-hidden="true"><style>
 #splash{position:fixed;inset:0;z-index:99999;background:#2f8f83;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;animation:spOut .35s ease 1.75s forwards}
@@ -628,25 +638,66 @@ This typically indicates that your device does not have a healthy Internet conne
 /* Firebase 版：把原本的資料庫/使用者/下載介面接到 Firestore + 匿名登入 */
 (()=>{
 const CFG={apiKey:"AIzaSyC8NjnYuXQUmXhunBn-wUbpJGSje0RS-IA",authDomain:"mahjong-table-aa56a.firebaseapp.com",projectId:"mahjong-table-aa56a",storageBucket:"mahjong-table-aa56a.firebasestorage.app",messagingSenderId:"421699068324",appId:"1:421699068324:web:56225b04f70828fe8be131"};
+/* 牌咖圈：每一群的資料分開。原本的紀錄是「原本的圈」，放在最外層 */
+const HOME="K7M3QX";
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+if(!ls.get("mjGroup")&&["mjMe","mjOnb","mjTour","mjProfAsked"].some(ls.get)){ls.set("mjGroup",HOME);ls.set("mjGroupName","原本的圈")}
+const invited=(new URLSearchParams(location.search).get("g")||"").toUpperCase();
+function enter(code,name){
+  if(ls.get("mjGroup")&&ls.get("mjGroup")!==code)["mj","mjRoom","mjSessions","mjMe","mjRules","mjDay","mjOnb","mjProfAsked"].forEach(ls.del);
+  ls.set("mjGroup",code);ls.set("mjGroupName",name);
+}
+function gate(F,fs,uid,canCancel){return new Promise(done=>{
+  const sp=document.getElementById("splash");
+  if(sp&&sp.className!=="done")return void setTimeout(()=>gate(F,fs,uid,canCancel).then(done),200);
+  const mk=(t,p={},...c)=>{const n=Object.assign(document.createElement(t),p);n.append(...c);return n};
+  const d=mk("dialog",{id:"gate"});d.oncancel=e=>e.preventDefault();
+  const err=mk("p",{className:"gerr"});
+  const code=mk("input",{placeholder:"6 碼圈代碼",maxLength:6,value:invited,autocapitalize:"characters",autocomplete:"off"});
+  const name=mk("input",{placeholder:"新圈的名字，例如：週五牌局",maxLength:12});
+  const finish=(c,n)=>{enter(c,n);d.close();d.remove();done()};
+  let busy=false;
+  const run=async fn=>{if(busy)return;busy=true;err.textContent="";try{await fn()}catch(e){console.error(e);err.textContent="連不上，檢查網路後再按一次。"}busy=false};
+  const join=()=>run(async()=>{const c=code.value.trim().toUpperCase();
+    if(c===HOME)return finish(c,"原本的圈");
+    if(!/^[A-Z0-9]{6}$/.test(c))return void(err.textContent="代碼是 6 個英文或數字。");
+    const s=await F.getDoc(F.doc(fs,"groups/"+c));
+    if(!s.exists())return void(err.textContent="找不到這個圈，再確認一下代碼。");
+    finish(c,s.data().name)});
+  const create=()=>run(async()=>{const n=name.value.trim();
+    if(!n)return void(err.textContent="先幫新圈取個名字。");
+    const A="ABCDEFGHJKMNPQRSTUVWXYZ23456789",c=[...crypto.getRandomValues(new Uint32Array(6))].map(x=>A[x%A.length]).join("");
+    await F.setDoc(F.doc(fs,"groups/"+c),{name:n,by:uid,at:Date.now()});finish(c,n)});
+  d.append(mk("div",{className:"gbox"},
+    mk("h2",{textContent:"你要進哪個牌咖圈？"}),mk("p",{textContent:"每一圈的房間、排行和戰績都分開。"}),
+    mk("h3",{textContent:"朋友給了我代碼"}),code,mk("button",{className:"gmain",textContent:"加入",onclick:join}),
+    mk("h3",{textContent:"我要開一個新的圈"}),name,mk("button",{className:"gsub",textContent:"開新圈",onclick:create}),
+    err,canCancel?mk("button",{className:"glink",textContent:"取消",onclick:()=>{d.close();d.remove()}}):""));
+  document.body.append(d);d.showModal();
+})}
 let boot=null;
 const start=()=>boot||(boot=(async()=>{
   const {A,U,F}=window.__fb;
   const app=A.initializeApp(CFG), auth=U.getAuth(app), fs=F.initializeFirestore(app,{ignoreUndefinedProperties:true});
   await auth.authStateReady();
   if(!auth.currentUser)await U.signInAnonymously(auth);
-  return {F,fs,uid:auth.currentUser.uid};
+  const uid=auth.currentUser.uid;
+  if(!ls.get("mjGroup")||invited&&invited!==ls.get("mjGroup"))await gate(F,fs,uid,!!ls.get("mjGroup"));
+  const g=ls.get("mjGroup");
+  window.__group={code:g,name:ls.get("mjGroupName")||"牌咖圈",change:()=>gate(F,fs,uid,true).then(()=>{if(ls.get("mjGroup")!==g)location.replace(location.pathname)})};
+  return {F,fs,uid,pre:g===HOME?"":`groups/${g}/`};
 })());
 const wrap=s=>({id:s.id,exists:s.exists(),data:()=>s.data(),metadata:s.metadata});
-const api=({F,fs,uid})=>({
+const api=({F,fs,uid,pre})=>({
   db:{
-    doc:p=>{const r=F.doc(fs,p);return {
+    doc:p=>{const r=F.doc(fs,pre+p);return {
       get:async()=>wrap(await F.getDoc(r)), set:d=>F.setDoc(r,d), delete:()=>F.deleteDoc(r),
       onSnapshot:(cb,err)=>F.onSnapshot(r,s=>cb(wrap(s)),err)}},
-    collection:p=>({onSnapshot:(cb,err)=>F.onSnapshot(F.collection(fs,p),q=>cb({docs:q.docs.map(wrap)}),err)})
+    collection:p=>({onSnapshot:(cb,err)=>F.onSnapshot(F.collection(fs,pre+p),q=>cb({docs:q.docs.map(wrap)}),err)})
   },
   user:{
     isOwner:async()=>false, id:async()=>uid, can:async()=>true,
-    profiles:async ids=>Object.fromEntries(await Promise.all(ids.map(async i=>{const s=await F.getDoc(F.doc(fs,"members/"+i));return [i,{name:s.data()?.nick||""}]})))
+    profiles:async ids=>Object.fromEntries(await Promise.all(ids.map(async i=>{const s=await F.getDoc(F.doc(fs,pre+"members/"+i));return [i,{name:s.data()?.nick||""}]})))
   },
   downloads:{save:async({filename,data})=>{
     const file=new File([data],filename,{type:data.type||"image/png"});
@@ -817,7 +868,7 @@ const PLUS='<svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM12 8v8M8 12h8"/></sv
 const INST='<svg viewBox="0 0 24 24"><path d="M3 4h18v12H3zM8 20h8M12 7v6M9 10l3 3 3-3"/></svg>';
 const APP='<b>中</b>';
 const HOWTO={
-  ios:[["用 Safari 打開這個網址","如果是從 LINE 點開的，先選「用 Safari 開啟」。",APP],["按「分享」","在畫面下面；沒看到就先按網址旁的選單。",SHARE],["選「加入主畫面」","往下滑一點就看得到，再按「加入」。",PLUS]],
+  ios:[["用 Safari 打開這個網址","如果是從 LINE 點開的，先選「用 Safari 開啟」。",APP],["按「分享」","在畫面下面；沒看到就先按網址旁的選單。",SHARE],["選「加入主畫面」","往下滑找；沒有的話滑到最底按「編輯動作」，把它加進來。",PLUS]],
   ipad:[["用 Safari 打開這個網址","",APP],["按右上角的「分享」","",SHARE],["選「加入主畫面」","再按「加入」。",PLUS]],
   and:[["用 Chrome 打開這個網址","",APP],["按右上角的 ⋮","",DOTS],["選「加到主畫面」","有些手機寫「安裝應用程式」。",PLUS]],
   mac:[["Safari：上方選單「檔案」","需要 macOS Sonoma 以上。",APP],["選「加入 Dock」","之後從 Dock 點開。",PLUS],["用 Chrome 的話","按網址列右邊的安裝圖示。",INST]],
@@ -830,9 +881,9 @@ function installGuide(redraw){
     installEvt&&d===myDev()?btn("一鍵安裝","gold wide",async()=>{const e=installEvt;installEvt=null;e.prompt();try{await e.userChoice}catch(x){}redraw()}):"",
     el("ol",{},...HOWTO[d].map(([t,sub2,ic],i)=>el("li",{style:`animation-delay:${i*.18}s`},el("i",{innerHTML:ic}),el("span",{},el("b",{textContent:t}),sub2?el("small",{textContent:sub2}):"")))));
 }
-const AGAIN="第一次從圖示打開時，可能要再填一次名字。填一樣的名字、按「是我」，戰績就接得回來。";
+const AGAIN=()=>`第一次從圖示打開時，可能要重新輸入圈代碼${window.__group?"「"+window.__group.code+"」":""}和名字。填一樣的名字、按「是我」，戰績就接得回來。`;
 function homeSheet(){
-  sheet({title:"裝到主畫面",key:"home",hint:"裝好之後點圖示就能開，像 App 一樣。",body:[installGuide(homeSheet),el("p",{textContent:AGAIN})],foot:[btn("知道了","gold wide",closeSheet)]});
+  sheet({title:"裝到主畫面",key:"home",hint:"裝好之後點圖示就能開，像 App 一樣。",body:[installGuide(homeSheet),el("p",{textContent:AGAIN()})],foot:[btn("知道了","gold wide",closeSheet)]});
 }
 const openHistory=()=>sheet({title:"歷史戰績",body:historyView(),foot:[btn("完成","gold wide",closeSheet)]});
 function lobbyTable(r,host){
@@ -915,6 +966,7 @@ function render(){
     if(!ready){v.replaceChildren(folderCard(),el("h4",{className:"sec",textContent:"這一桌"}),el("div",{className:"group"},...[item("邀","邀請朋友","QR code 和連結",inviteSheet,"#c4321f"),roomMode()&&cur?item("房",cur.name,"回大廳或換房間",leaveRoom,"#2f8f83"):null].filter(Boolean)),...deviceBlock(),el("div",{className:"empty"},el("p",{textContent:"你現在是觀看模式，要請開桌的人開放才能改分數。"})));return}
     v.replaceChildren(folderCard(),
       el("h4",{className:"sec",textContent:"這一桌"}),el("div",{className:"group"},...[
+        window.__group?item("圈",window.__group.name,"代碼 "+window.__group.code,groupSheet,"#b8860b"):null,
         item("邀","邀請朋友",cur?`掃 QR code・房間密碼 ${isHost()?cur.code:"問房主"}`:"QR code 和連結",inviteSheet,"#c4321f"),
         roomMode()&&cur?item("房",cur.name,"回大廳或換房間",leaveRoom,"#2f8f83"):null,
         roomMode()&&cur&&isHost()?item("權","誰可以改分數",MODES[cur.mode][0],accessSheet,"#7a4a22"):null,
@@ -1180,8 +1232,9 @@ function playSheet(){
     foot:[btn("完成","gold wide",closeSheet)]});
 }
 /* ---------- 邀請朋友 ---------- */
-const APP_URL=location.origin+location.pathname;
+let APP_URL;
 function inviteSheet(){
+  APP_URL=location.origin+location.pathname+(window.__group?"?g="+window.__group.code:"");
   const qr=el("div",{className:"qr"});
   if(window.qrcode){const q=qrcode(0,"M");q.addData(APP_URL);q.make();qr.innerHTML=q.createSvgTag({cellSize:4,margin:4,scalable:true})}
   const link=el("input",{value:APP_URL,readOnly:true,onclick:()=>link.select()});
@@ -1514,7 +1567,7 @@ function onboard(){
       next=btn("開始","gold wide",()=>go(1));
     }else if(at==="home"){
       title="先裝起來";hint="裝好後從圖示打開再設定，就只要設一次。";
-      body=[installGuide(draw)];
+      body=[installGuide(draw),el("p",{textContent:AGAIN()})];
       next=btn("我裝好了","gold wide",()=>draw("現在關掉這頁，從主畫面的圖示打開「開一桌」。"));
       foot=[btn("先用網頁版","link",()=>go(step+1))];
     }else if(at==="who"){
@@ -1986,10 +2039,17 @@ function leaveRoom(){
   try{localStorage.removeItem("mjRoom")}catch(e){}
   closeSheet();note("");tab="table";render();
 }
+function groupSheet(){
+  const g=window.__group, url=location.origin+location.pathname+"?g="+g.code;
+  sheet({title:g.name,key:"set",hint:"朋友輸入這組代碼，就會進到同一圈。",body:[el("div",{className:"gcode",textContent:g.code}),
+    btn("複製邀請連結","wide",async()=>{try{await navigator.clipboard.writeText(url);flash("連結複製好了")}catch(e){flash("複製不了，直接把代碼傳給他")}}),
+    btn("換一個圈／開新圈","wide",()=>{closeSheet();g.change()})],foot:[btn("完成","gold wide",closeSheet)]});
+}
+const groupRow=()=>window.__group?row("牌咖圈",`${window.__group.name}・代碼 ${window.__group.code}`,groupSheet):"";
 function lobbySet(){
   const again=r=>{const f=r.onclick;r.onclick=()=>{f();lobbySet()};return r};
   sheet({title:"設定",key:"set",body:[el("div",{className:"group"},
-    row("我的檔案",myName||"名字和頭像",profileSheet),skinRow(),again(soundRow()),again(voiceRow()),
+    row("我的檔案",myName||"名字和頭像",profileSheet),groupRow(),skinRow(),again(soundRow()),again(voiceRow()),
     row("看教學","牌桌怎麼用",()=>{closeSheet();tour()}),
     window.__fb&&!onHome()?row("裝到手機或電腦","像 App 一樣打開",homeSheet):"")],foot:[btn("完成","gold wide",()=>{closeSheet();render()})]});
 }
