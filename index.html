@@ -597,23 +597,29 @@ body.lobby #view{display:flex;flex-direction:column;gap:12px}
 @media (display-mode:standalone) and (pointer:coarse){body:not(.board) .app{padding-top:calc(env(safe-area-inset-top) + 30px)}}
 body .news{border:2px solid var(--line);border-radius:14px;padding:10px 14px;margin-bottom:12px}.news small{display:block;opacity:.65;font-weight:700}.news b{display:block;font-size:1.05rem}.news ul{margin:6px 0 0;padding-left:1.2em}body .news li{display:list-item;background:none;border:0;border-radius:0;box-shadow:none;padding:0;margin:2px 0;color:inherit}
 body .news.new{border-color:#e8a317;animation:newsGlow 1.6s ease-in-out infinite alternate}
-@keyframes newsGlow{from{box-shadow:0 0 0 #ffc44d00}to{box-shadow:0 0 16px #ffc44dcc}}
-body .check.pickseats{gap:6px;max-width:300px;margin:0 auto}body .check.pickseats .seat{min-height:0;padding:5px 2px;margin:0;gap:0}.pickseats .seat .av{width:34px;height:34px}.pickseats .seat small{font-size:.65rem}
+@keyframes newsGlow{from{box-shadow:inset 0 0 0 0 #ffc44d00}to{box-shadow:inset 0 0 0 2px #ffc44d}}
+body .check.pickseats{gap:6px;max-width:300px;margin:10px auto 0}body .check.pickseats .seat{min-height:0;padding:5px 2px;margin:0;gap:0}.pickseats .seat .av{width:34px;height:34px}.pickseats .seat small{font-size:.65rem}
 dialog .body>*{flex-shrink:0}
 .pickseats .seat.free{opacity:.6;border-style:dashed}.pickseats .plus{font-size:1.4rem;line-height:34px;height:34px;display:block}
-body .seattip{text-align:center;margin:6px 0;opacity:.7;font-size:.85rem}.seatacts{display:flex;gap:8px;margin:6px 0}.seatacts button{flex:1;margin:0}
-.pool{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0}
+body .seattip{text-align:left;margin:22px 2px 8px;opacity:.6;font-size:.8rem;font-weight:700;letter-spacing:.04em}.seatacts{display:flex;gap:8px;margin:20px 0 8px}.seatacts button{flex:1;margin:0}
+.pool{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 12px}
 body .pool button{display:flex;flex-direction:column;align-items:center;gap:2px;margin:0;padding:8px 2px;border:2px solid transparent;border-radius:14px;background:var(--soft);color:var(--ink);box-shadow:none}
 body .pool button.on{border-color:#1f7a55;background:#dff3e8;color:#14301f}body .pool button.rest{border-style:dashed}.pool span{font-size:.8rem;font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pool small{font-size:.65rem}
-body .moretoggle{display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:10px;background:none;border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;color:var(--ink)}
+body .moretoggle{display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:10px;padding:14px 2px;background:none;border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;color:var(--ink)}
 .morebox .two label{display:block}
+/* 沒有上一步和步驟點的視窗：「關閉」跟標題放同一行，不要各佔一行 */
+dialog>.bar:has(>span:first-child+.dots:empty){position:absolute;top:18px;right:16px}dialog>.bar:has(>span:first-child+.dots:empty)+h2{margin-top:2px;padding-right:72px}
 img.av.dev{box-shadow:0 0 0 2px #7cffb2,0 0 12px 2px #6a4cff!important}
 body[data-skin=d] header{position:relative}
 body[data-skin=d] header::after{content:"</> DEVELOPER";display:block;width:max-content;margin:4px auto 0;padding:2px 10px;border-radius:99px;font:800 .68rem ui-monospace,Menlo,monospace;letter-spacing:.14em;color:#08130d;background:linear-gradient(90deg,#7cffb2,#6ad7ff,#b48cff,#7cffb2);background-size:300% 100%;animation:devflow 4s linear infinite}
 body[data-skin=d][data-tab=table],body[data-skin=d][data-tab=setup],body[data-skin=d].board{background:linear-gradient(#7cffb20d 1px,#0000 1px) 0 0/100% 26px,linear-gradient(90deg,#7cffb20d 1px,#0000 1px) 0 0/26px 100%,var(--felt)}
 body[data-skin=d] .seat,body[data-skin=d] .bseat{box-shadow:0 0 14px #7cffb255,0 6px 0 var(--under)}
 @keyframes devflow{to{background-position:300% 0}}
-body #net{position:fixed;top:calc(env(safe-area-inset-top) + 2px);left:10px;z-index:50;display:flex;align-items:center;gap:5px;width:auto;min-height:0;margin:0;padding:2px 8px;border:0;border-radius:99px;background:#000a;color:#fff;font-size:.62rem;font-weight:700;box-shadow:none}
+body #net{position:fixed;top:calc(env(safe-area-inset-top) + 2px);left:8px;z-index:50;display:flex;align-items:center;gap:0;width:auto;min-height:0;margin:0;padding:6px;border:0;border-radius:99px;background:none;color:transparent;font-size:0;font-weight:700;box-shadow:none;transition:background .2s}
+/* 平常只留一顆小燈；沒連線或點一下才出現文字，底色用實色不用半透明 */
+body #net.off,body #net.tip{gap:6px;padding:4px 11px 4px 9px;font-size:.68rem;letter-spacing:.04em}
+body #net.off{background:#c4321f;color:#fff}body #net.tip:not(.off){background:#fffaf0;color:#2b2320;box-shadow:0 2px 8px #0002}
+#net::before{flex:none}#net.ok::before{box-shadow:0 0 6px #3ddc84aa}#net.off::before{background:#fff!important}
 #net::before{content:"";width:7px;height:7px;border-radius:50%;background:#3ddc84}#net.wait::before{background:#ffd21f;animation:netb 1s ease-in-out infinite alternate}#net.off::before{background:#ff4d3d}@keyframes netb{to{opacity:.35}}
 /* iPhone 會在最上緣套霧化：放一條跟桌布同色的實心底 */
 @media (pointer:coarse){body:not(.board)::before{content:"";position:fixed;top:0;left:0;right:0;height:calc(env(safe-area-inset-top) + 5px);background:var(--felt,#2f8f83);z-index:40;pointer-events:none}}
@@ -745,8 +751,8 @@ const net=(()=>{
   const T={ok:["已連線","畫面是最新的。"],wait:["同步中","正在跟資料庫同步。"],off:["沒連線","現在的畫面可能不是最新的，檢查網路。"]};
   const set=s=>{if(!navigator.onLine)s="off";
     if(s!=="wait"){clearTimeout(timer);timer=null}else if(!timer)timer=setTimeout(()=>{timer=null;set("off")},10000);
-    state=s;n.className=s;n.textContent=T[s][0];n.setAttribute("aria-label","連線狀態："+T[s][0])};
-  n.onclick=()=>{n.textContent=T[state][1];setTimeout(()=>n.textContent=T[state][0],2500)};
+    state=s;n.className=s+(n.classList.contains("tip")?" tip":"");n.textContent=T[s][0];n.setAttribute("aria-label","連線狀態："+T[s][0])};
+  n.onclick=()=>{n.textContent=T[state][1];n.classList.add("tip");clearTimeout(n.t);n.t=setTimeout(()=>{n.textContent=T[state][0];n.classList.remove("tip")},2500)};
   addEventListener("offline",()=>set("off"));addEventListener("online",()=>set("wait"));
   document.body.append(n);set("wait");
   return {set,watch(F,ref){F.onSnapshot(ref,{includeMetadataChanges:true},s=>set(s.metadata.fromCache||s.metadata.hasPendingWrites?"wait":"ok"),()=>set("off"))}};
@@ -2095,7 +2101,7 @@ function setup(){
         n==null?el("span",{className:"plus",textContent:"＋"}):el("img",{className:"av",src:avOf(n),alt:""}),el("b",{textContent:n??"空位"}),el("small",{textContent:WIND[(i-d.dealer+4)%4]+(i===d.dealer?"・莊":"")}));
       b.style.gridArea=AREA[i];return b}));
     const p=sel==null?null:d.seats[sel];
-    const acts=p==null?el("p",{className:"seattip",textContent:sel!=null?"點下面的人，坐到這個位置。":seated().length<4?"點朋友就入座。":"點兩個座位可以互換。"}):
+    const acts=p==null?el("p",{className:"seattip",textContent:sel!=null?"點下面的人，坐到這個位置":seated().length<4?"點朋友就入座":"點兩個座位可以互換"}):
       el("div",{className:"seatacts"},btn("讓他起莊","",()=>{d.dealer=sel;sel=null;draw()}),btn("換頭像","",()=>avatarPicker(d.avs[d.players[p]],v=>{d.avs[d.players[p]]=v;sel=null;draw()},draw)),btn("下場","",()=>{drop(p);sel=null;draw()}));
     const pool=el("div",{className:"pool"},...all.map(n=>{const q=d.players.indexOf(n),on=q>=0&&!d.off.includes(q),sat=on&&d.seats.includes(q);
       return el("button",{className:(on?"on":"")+(on&&!sat?" rest":""),ariaPressed:on,onclick:()=>tapName(n)},el("img",{className:"av",src:avOf(n),alt:""}),el("span",{textContent:n}),on&&!sat?el("small",{textContent:"休息"}):null)}));
