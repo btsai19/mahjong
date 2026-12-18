@@ -350,6 +350,19 @@ body .huge.practice{background:repeating-linear-gradient(-45deg,var(--accent) 0 
 .ck{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid #b5ae9f;display:grid;place-items:center}
 .ck.on{background:#c4321f;border-color:#c4321f}.ck.on::after{content:"✓";color:#fff;font-weight:900;font-size:.8rem}
 .group li.chosen{background:#fdecea}
+/* 左滑出現動作、長按出現選單 */
+.swp{position:relative;overflow:hidden}
+.group li.swp{display:block;padding:0}.group li.swp::after{content:none}
+.swin{position:relative;z-index:1;transition:transform .24s cubic-bezier(.2,.8,.2,1);touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+li.swp>.swin{display:flex;align-items:center;gap:10px;padding:12px;background:inherit}
+div.swp>.swin{background-color:var(--card)}
+.swin.tap{cursor:pointer}.swin.tap::after{content:"›";color:var(--mute);font-size:1.4rem}
+.group li.chosen>.swin{background:#fdecea}
+.swin.held{filter:brightness(.94)}
+.swacts{position:absolute;top:0;right:0;bottom:0;display:flex}
+body .swacts button{display:flex;align-items:center;justify-content:center;margin:0;border:0;border-radius:0;box-shadow:none;min-width:76px;min-height:0;height:100%;padding:0 14px;font-weight:800;font-size:.95rem;color:#fff}
+body .swacts .swedit{background:#8a8172}body .swacts .swshare{background:#2f8f83}body .swacts .swdel{background:#c4321f}
+.menu .row b{font-size:1rem}.menu .row.danger b{color:var(--red)}
 body .delbar{position:sticky;bottom:calc(76px + env(safe-area-inset-bottom));background:#c4321f;border-color:#2b2320;color:#fff}
 /* 數據模式：分數動畫 */
 .float.big{font-size:3.2rem}.coin.big{width:28px;height:28px;border-width:4px;box-shadow:0 2px 6px #0006}
@@ -996,6 +1009,33 @@ const icon=k=>{const NS="http://www.w3.org/2000/svg",s=document.createElementNS(
 let flipTog=null;
 const sw=(on,key)=>{const s=el("span",{className:"sw"+((flipTog===key?!on:on)?" on":"")},el("i"));
   if(flipTog===key){flipTog=null;requestAnimationFrame(()=>requestAnimationFrame(()=>s.classList.toggle("on",on)))}return s};
+/* 左滑／長按：wrap 裡放動作按鈕和 inner，inner 可以左滑露出動作，長按（電腦右鍵）開選單 */
+let swOpen=null, swEat=false;
+const swClose=()=>{if(!swOpen)return;swOpen.style.transform="";swOpen.parentNode?.classList.remove("open");swOpen=null};
+document.addEventListener("pointerdown",e=>{if(swOpen&&!swOpen.parentNode?.contains(e.target)){swClose();swEat=true}},true);
+document.addEventListener("click",e=>{if(swEat){swEat=false;e.stopPropagation();e.preventDefault()}},true);
+document.addEventListener("pointerup",()=>setTimeout(()=>swEat=false,350),true);
+function swipe(wrap,inner,acts,menu){
+  acts=acts.filter(Boolean);
+  const pane=acts.length?el("div",{className:"swacts"},...acts.map(([t,c,fn])=>el("button",{type:"button",className:c,textContent:t,onclick:e=>{e.stopPropagation();swClose();fn()}}))):null;
+  wrap.classList.add("swp");inner.classList.add("swin");wrap.replaceChildren(...[pane,inner].filter(Boolean));
+  const W=()=>pane?pane.offsetWidth:0;
+  let x0=null,y0=0,dx=0,mode=null,lp=null,base=0,moved=false;
+  const done=()=>{clearTimeout(lp);lp=null;inner.classList.remove("held")};
+  inner.addEventListener("pointerdown",e=>{if(e.button>0)return;x0=e.clientX;y0=e.clientY;dx=0;mode=null;moved=false;base=swOpen===inner?-W():0;
+    if(swOpen&&swOpen!==inner)swClose();
+    if(menu)lp=setTimeout(()=>{lp=null;if(mode)return;mode="press";moved=true;inner.classList.remove("held");navigator.vibrate?.(12);swClose();menu()},480);
+    if(menu)setTimeout(()=>{if(lp&&!mode)inner.classList.add("held")},120)});
+  inner.addEventListener("pointermove",e=>{if(x0==null)return;const mx=e.clientX-x0,my=e.clientY-y0;
+    if(!mode){if(pane&&Math.abs(mx)>8&&Math.abs(mx)>Math.abs(my)){mode="swipe";done();try{inner.setPointerCapture(e.pointerId)}catch(_){}inner.style.transition="none"}else if(Math.abs(my)>8||Math.abs(mx)>8){mode="scroll";done()}}
+    if(mode==="swipe"){moved=true;const w=W(),r=base+mx;dx=r<-w?-w+(r+w)*.3:Math.min(0,r);inner.style.transform=`translateX(${dx}px)`}});
+  const end=()=>{done();if(mode==="swipe"){inner.style.transition="";const open=dx<-W()*.4;inner.style.transform=open?`translateX(${-W()}px)`:"";wrap.classList.toggle("open",open);if(open)swOpen=inner;else if(swOpen===inner)swOpen=null}x0=null};
+  inner.addEventListener("pointerup",end);inner.addEventListener("pointercancel",end);
+  inner.addEventListener("click",e=>{if(moved||swOpen===inner){e.stopPropagation();e.preventDefault();if(!moved)swClose();moved=false}},true);
+  if(menu)inner.addEventListener("contextmenu",e=>{e.preventDefault();if(mode==="press")return;done();mode="press";moved=false;swClose();menu()});
+  return wrap;
+}
+const menuRow=(title,sub,fn,cn)=>el("button",{className:"row "+(cn||""),onclick:fn},el("span",{className:"grow"},el("b",{textContent:title}),sub?el("small",{textContent:sub}):""));
 function flash(t){document.querySelector(".flash")?.remove();const f=el("div",{className:"flash",textContent:t});topHost().append(f);setTimeout(()=>f.remove(),1700)}
 const toggleRow=(title,sub,on,fn)=>el("button",{className:"row tog"+(on?" is-on":""),role:"switch",ariaChecked:String(on),onclick:()=>{flipTog=title;fn();flash(`${title}${on?"已關閉":"已開啟"}`)}},
   el("span",{className:"grow"},el("b",{textContent:title}),el("small",{textContent:sub})),sw(on,title));
@@ -1044,13 +1084,16 @@ function render(){
     for(const i of [...chosen])if(i>=S.hands.length)chosen.delete(i);
     if(!S.hands.length||!ready)selecting=false;
     const all=chosen.size===S.hands.length;
-    const bar=S.hands.length&&ready?el("div",{className:"logbar"},el("span",{className:"grow",textContent:selecting?(chosen.size?`已選 ${chosen.size} 局`:"點要刪除的局，可以選很多局"):`共 ${S.hands.length} 筆，點一局可以修改`}),
+    const bar=S.hands.length&&ready?el("div",{className:"logbar"},el("span",{className:"grow",textContent:selecting?(chosen.size?`已選 ${chosen.size} 局`:"點要刪除的局，可以選很多局"):`共 ${S.hands.length} 筆・左滑或長按可以修改、刪除`}),
       selecting?btn(all?"全不選":"全選","link",()=>{if(all)chosen.clear();else S.hands.forEach((_,i)=>chosen.add(i));render()}):"",
       btn(selecting?"取消":"選取",selecting?"":"on",()=>{selecting=!selecting;chosen.clear();render()})):"";
     const delAll=selecting&&chosen.size?btn(`刪除 ${chosen.size} 局`,"gold wide delbar",()=>{if(busy())return;ask(`刪除 ${chosen.size} 局？`,"這幾局的分數會一起拿掉，莊家和連莊會跟著重排。刪了不能復原。","刪除",()=>{
       const gone=new Set(chosen);chosen.clear();selecting=false;commit(()=>{const next=S.hands.filter((_,i)=>!gone.has(i));rewind(S.hands,next);S.hands=next;S.undo=[]});flash(`刪除了 ${gone.size} 局`)})}):"";
-    v.replaceChildren(bar,S.hands.length?el("ul",{className:"group"+(selecting?" picking":"")},...S.hands.map((h,i)=>el("li",{className:(ready?"tap":"")+(chosen.has(i)?" chosen":""),onclick:()=>{if(!selecting)return editHand(i);chosen.has(i)?chosen.delete(i):chosen.add(i);render()}},selecting?el("span",{className:"ck"+(chosen.has(i)?" on":"")}):"",el("em",{textContent:i+1}),el("span",{className:"grow"},el("b",{textContent:h.text}),el("small",{textContent:[...(h.r||[]),...(h.by&&(nicks[h.by]||names[h.by])?["記錄："+(nicks[h.by]||names[h.by])]:[])].join("・")}),
-      el("span",{className:"chips"},...(h.d||[]).map(([p,x])=>el("span",{className:cls(x),textContent:`${S.players[p]} ${sign(x)}`})))))).reverse()):el("div",{className:"empty"},el("p",{textContent:"還沒有紀錄。"})),delAll);
+    v.replaceChildren(bar,S.hands.length?el("ul",{className:"group"+(selecting?" picking":"")},...S.hands.map((h,i)=>{const li=el("li",{className:(ready?"tap":"")+(chosen.has(i)?" chosen":""),onclick:()=>{if(!selecting)return editHand(i);chosen.has(i)?chosen.delete(i):chosen.add(i);render()}},selecting?el("span",{className:"ck"+(chosen.has(i)?" on":"")}):"",el("em",{textContent:i+1}),el("span",{className:"grow"},el("b",{textContent:h.text}),el("small",{textContent:[...(h.r||[]),...(h.by&&(nicks[h.by]||names[h.by])?["記錄："+(nicks[h.by]||names[h.by])]:[])].join("・")}),
+      el("span",{className:"chips"},...(h.d||[]).map(([p,x])=>el("span",{className:cls(x),textContent:`${S.players[p]} ${sign(x)}`})))));
+      if(!ready||selecting)return li;
+      const inner=el("div",{className:li.className});inner.append(...li.childNodes);li.className=chosen.has(i)?"chosen":"";
+      return swipe(li,inner,[["修改","swedit",()=>editHand(i)],["刪除","swdel",()=>delHand(i)]],()=>handMenu(i))}).reverse()):el("div",{className:"empty"},el("p",{textContent:"還沒有紀錄。"})),delAll);
   }else{
     const reset=row("清空不存","這場分數直接丟掉",()=>ask("清除這一場？","這場所有分數和紀錄都會丟掉，不會存進戰績。","清除",()=>{
       tab="table";commit(()=>{delete S.pend;Object.assign(S,{hands:[],undo:[],dealer:0,streak:0,passes:0,skipNext:false,skipH:null})})}),"danger");
@@ -1132,7 +1175,8 @@ function historyView(){
   return [
     el("div",{className:"group"},mine?row("我的戰績："+myName,`${mine.games} 場・胡 ${mine.win}・自摸 ${mine.zimo}・放槍 ${mine.deal}`,()=>detail(mine)):null||"",row("我的檔案",myName?"改名字、頭像":"取名字、選頭像，看自己的戰績",profileSheet)),
     list.length?el("div",{className:"group"},...list.map(a=>el("button",{className:"row",onclick:()=>detail(a)},face(a.name),el("span",{className:"grow"},el("b",{textContent:a.name}),el("small",{textContent:`${a.games} 場・胡牌率 ${pct(a.win,a.hands)}・放槍率 ${pct(a.deal,a.hands)}`})),el("span",{className:"pt "+cls(a.total),textContent:sign(a.total)})))):el("div",{className:"empty"},el("p",{textContent:"打幾局之後，戰績會出現在這裡。"})),
-    history().length?el("div",{className:"group"},...history().map(g=>row(new Date(g.at).toLocaleDateString("zh-TW",{month:"long",day:"numeric"}),`${g.hands.length} 局`,()=>summary(g)))):null
+    history().length?el("div",{className:"group"},...history().map(g=>{const d=new Date(g.at).toLocaleDateString("zh-TW",{month:"long",day:"numeric"});
+      return swipe(el("div"),row(d,`${g.hands.length} 局`,()=>summary(g)),[["分享","swshare",()=>shareImage(g)],canDelSession(g)?["刪除","swdel",()=>delSession(g)]:null],()=>sessionMenu(g,d))})):null
   ].filter(Boolean);
 }
 const ranking=g=>Object.values(collect([g])).map(a=>({...a,v:a.total})).sort((a,b)=>b.v-a.v);
@@ -1192,10 +1236,20 @@ function showStickers(){
     document.body.append(b);sound("hu");setTimeout(()=>b.remove(),4000);
   }
 }
+const canDelSession=g=>!!(g.at&&(owner||(g.path||"").startsWith(`hostlog/${me}/`)));
+function delSession(g){
+  ask("刪除這一場？","會永久刪除，大家的戰績也會扣掉。","刪除",async()=>{
+    try{if(db)await db.doc(g.path).delete();sessions=sessions.filter(x=>x!==g&&x.at!==g.at);if(!db)localStorage.setItem("mjSessions",JSON.stringify(sessions));closeSheet();render();flash("刪除了這一場")}catch(e){ask("沒刪成功","請再試一次。","好",()=>{})}});
+}
+function sessionMenu(g,label){
+  sheet({title:label,hint:`${g.hands.length} 局`,body:[el("div",{className:"group menu"},...[
+    menuRow("看結算","排名、誰付誰",()=>summary(g)),
+    menuRow("存成圖片傳群組","",()=>{closeSheet();shareImage(g)}),
+    canDelSession(g)?menuRow("刪除這一場","大家的戰績也會扣掉",()=>{closeSheet();delSession(g)},"danger"):null].filter(Boolean))],foot:[btn("取消","wide",closeSheet)]});
+}
 function summary(g){
   const r=ranking(g), tt=titles(collect([g]));
-  const del=g.at&&(owner||(g.path||"").startsWith(`hostlog/${me}/`))&&btn("刪除這一場","link danger",()=>ask("刪除這一場？","會永久刪除，大家的戰績也會扣掉。","刪除",async()=>{
-    try{if(db)await db.doc(g.path).delete();sessions=sessions.filter(x=>x!==g&&x.at!==g.at);if(!db)localStorage.setItem("mjSessions",JSON.stringify(sessions));closeSheet();render()}catch(e){ask("沒刪成功","請再試一次。","好",()=>{})}}));
+  const del=canDelSession(g)&&btn("刪除這一場","link danger",()=>delSession(g));
   sheet({title:"結算",hint:`${new Date(g.at).toLocaleDateString("zh-TW")}・${g.hands.length} 局`,body:[
     el("div",{className:"podium"},...[1,0,2].filter(i=>r[i]).map(i=>el("div",{className:"p"+(i+1)},face(r[i].name),el("b",{textContent:r[i].name}),el("span",{className:cls(r[i].v),textContent:sign(r[i].v)}),el("u",{textContent:i+1})))),
     payBox(r),el("ul",{className:"group"},...r.map((a,i)=>el("li",{},el("em",{textContent:i+1}),el("span",{className:"grow"},el("b",{textContent:a.name}),el("small",{textContent:`胡 ${a.win}・自摸 ${a.zimo}・放槍 ${a.deal}・最大 ${a.maxTai} 台`}),el("span",{className:"badges"},...(tt[a.name]||[]).map(x=>el("span",{textContent:x})))),el("span",{className:"pt "+cls(a.v),textContent:sign(a.v)}))))],
@@ -1720,6 +1774,17 @@ let toured=false;
 function maybeTour(){if(onb||!lsGet("mjOnb"))return;if(toured)return;toured=true;let seen;try{seen=localStorage.getItem("mjTour")}catch(e){}if(!seen)setTimeout(tour,500)}
 
 /* ---------- 修改某一局 ---------- */
+function delHand(i){
+  if(!ready||busy())return;const h=S.hands[i];if(!h)return;
+  ask(`刪除第 ${i+1} 局？`,h.text+"。莊家和連莊會跟著重排，刪了不能復原。","刪除",()=>{if(S.hands[i]!==h)return;commit(()=>{const next=S.hands.filter((_,j)=>j!==i);rewind(S.hands,next);S.hands=next;S.undo=[]});flash("刪除了 1 局")});
+}
+function handMenu(i){
+  if(!ready||busy())return;const h=S.hands[i];if(!h)return;
+  sheet({title:`第 ${i+1} 局`,hint:h.text,body:[el("div",{className:"group menu"},
+    menuRow("修改這一局",h.w==null?"流局和罰分只能刪掉重記":"改贏家、放槍、台數",()=>editHand(i)),
+    menuRow("一次選很多局","勾選後一起刪除",()=>{closeSheet();tab="log";selecting=true;chosen.clear();chosen.add(i);render()}),
+    menuRow("刪除這一局","",()=>{closeSheet();delHand(i)},"danger"))],foot:[btn("取消","wide",closeSheet)]});
+}
 function editHand(i){
   if(!ready||busy())return;
   const h=S.hands[i];
