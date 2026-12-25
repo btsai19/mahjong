@@ -1,6 +1,6 @@
 # 開一桌（麻將記分 App）— 交接說明
 
-給接手的 Claude Code：這份檔案說明這個 App 現在的狀況、怎麼改、怎麼上線，還有 Brandon 的習慣。最後更新：2026-12-19。
+給接手的 Claude Code：這份檔案說明這個 App 現在的狀況、怎麼改、怎麼上線，還有 Brandon 的習慣。最後更新：2026-12-25。
 
 ## 一句話
 
@@ -14,7 +14,10 @@
 
 ```
 index.html            整個 App（約 580 KB，單一檔案，沒有 build step）
-manifest.webmanifest  PWA 設定（名稱「開一桌」、主色 #2f8f83）
+manifest.webmanifest  PWA 設定（名稱「開一桌」、主色）
+fonts/                介面用字（思源宋體只留程式裡用到的字、分數用的數字字型）
+qrcode.js             QR code 函式庫
+sw.js                 有網路抓最新版，3 秒沒回應或斷線就用上次的；不碰 Firebase
 icon-192.png / icon-512.png / apple-touch-icon.png
 README.md             幾乎是空的
 ```
@@ -23,12 +26,20 @@ README.md             幾乎是空的
 
 1. `<style>`（約第 1–67600 字元）：全部 CSS。後面的規則常常用 `body .xxx` 加權覆蓋前面的，改樣式前先 grep 同一個 class 有沒有被後面蓋掉。
 2. 一段 inline script：開場動畫（splash，三張牌「開、一、桌」掉下來，手拿「中」拍桌、跳「自摸！」）。
-3. `qrcode-generator` 從 jsdelivr CDN 載入（邀請朋友的 QR code）。
+3. `qrcode.js`（邀請朋友的 QR code）。
 4. **Firebase SDK 直接打包在檔案裡**，夾在 `/*FB-START*/ … /*FB-END*/` 之間，掛在 `window.__fb`（A=app、U=auth、F=firestore）。不要改成 CDN import，之前在預覽環境會抓不到。
 5. 「Firebase 版」那段：設定 `CFG`、牌咖圈（gate）、圈密碼（lock）、連線燈（net）、開機流程（start）。
 6. 主程式：用 `/* ---------- 區塊名稱 ---------- */` 分段，例如：主畫面、戰績與結算、戰況播報、嗆聲貼圖、罰分、圈數、設定頁、邀請朋友、分帳、分析、成就徽章、回顧、新手教學、第一次進來、修改某一局、音效、語音播報、記一局、換人、台數規則、動畫、走勢圖、開局設定、房間、個人檔案、即時（放槍確認、系統抓風）、數據模式（中央螢幕）、外觀。
 
 寫法是原生 JS，沒有框架。常用小工具：`el(tag, props, ...kids)` 建元素、`btn(text, cls, fn)`、`sheet({title, hint, body, foot})` 開底部彈窗、`ask(title, text, yes, fn)` 確認框、`flash(text)` 小提示、`commit(fn)` 改狀態並存檔＋重繪、`render()` 重畫目前分頁。狀態在全域 `S`（玩家、座位、hands、莊家、連莊、規則…）。
+
+12/25 改版重點：
+- 預設外觀是 `n`「麻將牌」（重畫過），舊的留著叫「麻將牌・原版」(`c`)。Brandon 要的感覺：保留原本主題，介於平面卡通和擬真之間，不要木紋反光，也不要到處都是粗黑框、硬陰影（他說那樣一看就是 AI 做的）。只有真的能按的牌和主按鈕才有厚度。
+- 樣式最後一段分兩塊：「版面（所有外觀共用）」和「麻將牌（預設）」。
+- `record()` 一頁記完：誰胡、怎麼胡（贏家那格就是自摸）、幾台，下面直接看分數。
+- 別人的資料傳進來要重畫時用 `soon()`，不要直接 `render()`：會合併更新，而且手指按著時先不重畫。
+- 房主的邀請連結帶 `&t=房主uid&k=房間密碼`，掃了自動敲門（`tryInvite`），房主還是要按同意。
+- 介面新增用字時，`fonts/serif.woff2` 沒有的字會改用 CDN 或手機內建宋體，要一致就重新做子集。
 
 ## 後端：Firebase
 
