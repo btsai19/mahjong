@@ -4,7 +4,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#227469">
+<meta name="theme-color" content="#0f5446">
 <meta name="apple-mobile-web-app-title" content="開一桌">
 <title>開一桌</title>
 <link rel="preload" as="font" type="font/woff2" href="fonts/serif.woff2" crossorigin>
@@ -694,130 +694,236 @@ body .tpad button.on{background:var(--ink);color:#fff}.tpad+input{margin-top:8px
 
 body:not(.board) header small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-/* ===== 麻將牌（預設）：牌有厚度、陰影自然，只有真的能按的東西才立起來 ===== */
-body[data-skin=n]{--bg:#f6f1e6;--card:#fffdf8;--ink:#26302c;--mute:#7c796d;--line:#ebe4d3;--soft:#ebe4d3;--gold:#e5ac38;--green:#1a7457;--red:#c93c28;--deep:#185f55}
+/* ===== 麻將牌（預設）：人直接坐在桌布上，其他頁是一張白紙。
+   綠＝桌布、白＝紙、紅＝主按鈕和放槍、宋體只用在牌面刻字和「胡」 ===== */
+body[data-skin=n]{--bg:#f7f8f5;--card:#fff;--ink:#17211d;--mute:#68736d;--line:#e2e6e0;--soft:#ebeee9;--gold:#d9a441;--green:#14744f;--red:#c92f24;--deep:#0b4338;--sans:system-ui,-apple-system,"PingFang TC","Noto Sans TC",sans-serif;--ease:cubic-bezier(.2,.8,.2,1)}
 body[data-skin=n],body[data-skin=n][data-tab]{background:var(--felt);color:var(--felttext)}
-body[data-skin=n] header small,body[data-skin=n][data-tab=table] header small{color:var(--feltmute)}
-body[data-skin=n] .sec,body[data-skin=n] .logbar,body[data-skin=n] .empty p{color:var(--feltmute);opacity:1}
-body[data-skin=n] #view>.group,body[data-skin=n] #view .card,body[data-skin=n] #view .stat{color:var(--ink)}
-body[data-skin=n] .group{border:0;border-radius:18px;box-shadow:0 1px 2px #0003,0 6px 16px #0b3a3326}
-body[data-skin=n] #dlg .group{box-shadow:0 1px 3px #0000001a}
-body[data-skin=n] .group li:last-child,body[data-skin=n] .group>.row:last-child{border-bottom:0}
-body[data-skin=n] .card{border-radius:18px}
-/* 牌 */
-body[data-skin=n] .seat{background:linear-gradient(#fffefa,#f8f2e3);border:0;border-radius:13px;box-shadow:0 4px 0 #e6dcc3,0 9px 0 var(--under),0 13px 16px -2px #06332c66;padding:8px 4px 6px;transition:transform .12s,box-shadow .12s}
-body[data-skin=n] .seat:active:not(:disabled){transform:translateY(5px);box-shadow:0 2px 0 #e6dcc3,0 4px 0 var(--under),0 6px 8px #06332c66}
-body[data-skin=n] .seat.dealer{background:linear-gradient(#fff8e0,#ffeab0);box-shadow:0 4px 0 #edd38c,0 9px 0 var(--under),0 13px 16px -2px #06332c66}
-body[data-skin=n] .seat.picked{box-shadow:0 0 0 3px #d8452f,0 9px 0 var(--under)}
-body[data-skin=n] .seat .av{width:46px;height:46px}body[data-skin=n] .seat b{font-size:.98rem}body[data-skin=n] .seat .pt{font-size:1.75rem;line-height:1.05}
-body[data-skin=n] .seat .w{top:5px;left:9px;color:#26302c;font-size:1.05rem}body[data-skin=n] .seat.dealer .w{color:#cf3a26}
-body[data-skin=n] .seat small{color:#857f6f}body[data-skin=n] #view .seat small{display:none}body[data-skin=n] #view .seat .ren{display:none}
-/* 牌桌：同一塊布，中間深一階 */
-body[data-skin=n]:not(.board) #view>.table{background:var(--deep);border-radius:26px;padding:12px 12px 21px;gap:15px 10px;grid-template-columns:1fr 1.06fr 1fr;box-shadow:inset 0 2px 8px #06332c40}
-@media (max-width:859px){body[data-skin=n]:not(.board) #view>.table{max-height:560px}}
-@media (min-height:900px) and (max-width:859px){body[data-skin=n] #view .seat{padding:12px 4px 9px}body[data-skin=n] #view .seat .av{width:54px;height:54px}body[data-skin=n] #view .seat b{font-size:1.05rem}body[data-skin=n] #view .seat .pt{font-size:1.95rem}}
-/* 中間的方位盤 */
-body[data-skin=n] #view .streak{position:relative;width:100%;aspect-ratio:1;max-width:122px;margin:auto;justify-content:center;gap:0;background:#114a42;border-radius:20px;color:#fbf5e6}
-body[data-skin=n] #view .streak>b,body[data-skin=n] #view .streak u{display:none}
-body[data-skin=n] #view .streak strong{font-size:1.5rem;line-height:1.1;color:#ffd978;word-spacing:-.18em}body[data-skin=n] #view .streak span{font-size:.74rem;font-weight:600;color:#c4ddd3}
-body[data-skin=n] .streak .wd{display:grid;place-items:center;position:absolute;width:24px;height:24px;border-radius:7px;font:900 .85rem/1 var(--serif);font-style:normal;color:#8fb8ab}
-.streak .wd.s{bottom:5px;left:calc(50% - 12px)}.streak .wd.n{top:5px;left:calc(50% - 12px)}.streak .wd.e{right:4px;top:calc(50% - 12px)}.streak .wd.w{left:4px;top:calc(50% - 12px)}
-body[data-skin=n] .streak .wd.on{background:#d8452f;color:#fff}
-/* 按鈕 */
-body[data-skin=n] .gold{background:#d8452f;border:0;color:#fffaf0;border-radius:15px;box-shadow:0 5px 0 #a42e1c;padding:15px;transition:transform .1s,box-shadow .1s}
-body[data-skin=n] .gold:active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 #a42e1c}
-body[data-skin=n] .huge{font-size:1.6rem;letter-spacing:.16em;text-indent:.16em;padding:13px;margin-bottom:5px!important}
-body[data-skin=n] .foot .gold{margin-bottom:5px}
-body[data-skin=n] .foot .gold:disabled{opacity:1;background:#ddd5c2;color:#9c9584;box-shadow:0 5px 0 #c9c0aa}
-body[data-skin=n] .huge.practice{background:#e5ac38;color:#3a2806;box-shadow:0 5px 0 #ae7d1c}
-body[data-skin=n] .three button{background:var(--deep);border:0;border-radius:14px;color:#f4eedd;box-shadow:none}
-body[data-skin=n] .three button:disabled{opacity:.42}
-body[data-skin=n] #dlg button:not(.gold):not(.on):not(.link){border-color:var(--line)}
-body[data-skin=n] .types button.on,body[data-skin=n] .seg button.on,body[data-skin=n] .pick button.on{background:var(--ink);border-color:var(--ink);color:#fff}
-body[data-skin=n] .pend{background:#fff4d3;border:0;border-radius:18px;color:#4a3500;box-shadow:0 6px 16px #0b3a3333}
-body[data-skin=n] .waiting{background:var(--deep);border:0;border-radius:14px;padding:8px 12px;color:#fbf5e6}
-body[data-skin=n] .waiting button{border:0;border-radius:10px;background:#fbf5e6}
-body[data-skin=n]:not(.board) #note{background:var(--deep);color:#f4eedd}
-/* 底欄 */
-body[data-skin=n] nav,body[data-skin=n][data-tab] nav{background:#fffaf0;border-top:0;box-shadow:0 -1px 0 #0b3a331f,0 -6px 18px #0b3a3322}
-body[data-skin=n] nav button,body[data-skin=n][data-tab=table] nav button{color:#96907f}
-body[data-skin=n] nav button.on,body[data-skin=n][data-tab=table] nav button.on{color:#cf3a26;font-weight:800}
-/* 分段切換 */
-body[data-skin=n] #view .seg{background:var(--deep);border-radius:14px}body[data-skin=n] #view .seg button{color:#c4ddd3;border-radius:11px;padding:10px 2px}
-body[data-skin=n] #view .seg button.on{background:#fbf5e6;color:#26302c;box-shadow:none}
-body[data-skin=n] #view .pick button:not(.on){background:var(--deep);border:0;color:#f4eedd}
-body[data-skin=n] #view .card .pick button:not(.on){background:var(--soft);color:var(--ink)}
-body[data-skin=n] #view>p{color:var(--feltmute)}body[data-skin=n] #view>.room{margin-bottom:12px}
-body[data-skin=n] #view>.medals .medal.lock b{color:var(--feltmute)}body[data-skin=n] #view>.medals .medal.lock i{background:#ffffff1f;color:#ffffff73;box-shadow:none}
-/* 有輪替列或圈數提醒時，牌縮一點，還是一頁看完 */
-@media (max-width:859px) and (max-height:899px){body[data-skin=n] #view:has(.acts>.waiting,.acts>.pend:not(.live)) .seat{padding:5px 4px 3px}body[data-skin=n] #view:has(.acts>.waiting,.acts>.pend:not(.live)) .seat .av{width:34px;height:34px}body[data-skin=n] #view:has(.acts>.waiting,.acts>.pend:not(.live)) .seat .pt{font-size:1.45rem}body[data-skin=n]:not(.board) #view:has(.acts>.waiting,.acts>.pend:not(.live))>.table{padding:9px 10px 18px;gap:13px 8px}body[data-skin=n] #view:has(.acts>.waiting,.acts>.pend:not(.live)) .streak{max-width:98px}}
-/* 大廳 */
-body[data-skin=n] .lcard{border:0;border-radius:18px;background:#fffdf8;color:#26302c;box-shadow:0 1px 2px #0003,0 6px 16px #0b3a3326}
-body[data-skin=n] .mrank{border-radius:18px;margin:0;background:#fffdf8;color:#26302c;box-shadow:0 1px 2px #0003,0 6px 16px #0b3a3326}
-body[data-skin=n] .lbtn{border:0;background:var(--deep);color:#f4eedd;box-shadow:none;border-radius:14px}
-body[data-skin=n] .again,body[data-skin=n] .homelink{color:var(--feltmute)}
-body .again{align-self:center}
-body[data-skin=n] .room{border:0;border-radius:16px;margin:0;box-shadow:0 1px 2px #0003,0 6px 16px #0b3a3326}
-body[data-skin=n] .ltable{max-width:none;grid-template-columns:58px minmax(0,220px) 58px;grid-template-rows:54px 172px 54px;gap:6px;justify-content:center;background:var(--deep);border-radius:26px;padding:16px 8px;margin:0}
-body[data-skin=n] .felt{position:relative;border:0;border-radius:20px;background:var(--felt);box-shadow:none;padding:26px}
-/* 四面牌牆 */
-body[data-skin=n] .felt::before{content:"";position:absolute;inset:9px;--v:repeating-linear-gradient(90deg,#fdf8ea 0 11px,#0000 11px 13px);--h:repeating-linear-gradient(0deg,#fdf8ea 0 11px,#0000 11px 13px);--v2:repeating-linear-gradient(90deg,var(--under) 0 11px,#0000 11px 13px);
- background:var(--v) 50% 0/154px 8px no-repeat,var(--v2) 50% 8px/154px 4px no-repeat,var(--v) 50% calc(100% - 4px)/154px 8px no-repeat,var(--v2) 50% 100%/154px 4px no-repeat,var(--h) 0 50%/9px 102px no-repeat,var(--h) 100% 50%/9px 102px no-repeat}
-body[data-skin=n] .felt>*{position:relative}body[data-skin=n] .felt b{font:900 1.15rem var(--serif)}
-body[data-skin=n] .felt em{background:#fbf5e6;color:#26302c}
-body[data-skin=n] .mix i{border-bottom-color:var(--under)}
-body[data-skin=n] .lseat{border-color:#ffffff59;color:#ffffffa6}
-/* 視窗裡 */
-body[data-skin=n] .opt,body[data-skin=n] .pool button,body[data-skin=n] .stks button{background:var(--card);border-radius:14px}
-body[data-skin=n] .pool button.on{background:#e3f3e9}
-body[data-skin=n] #dlg .check.pickseats{background:var(--felt);border-radius:20px;padding:12px 12px 20px;gap:14px 8px;max-width:none}
-body[data-skin=n] #dlg .check .seat{padding:5px 2px}body[data-skin=n] #dlg .check .seat .av{width:36px;height:36px}
-body[data-skin=n] #dlg .check .seat.free{background:#ffffff1f;color:#fbf5e6;box-shadow:inset 0 0 0 1.5px #ffffff4d;opacity:1}body[data-skin=n] #dlg .check .seat.free small{color:#cfe5dc}
-body[data-skin=n] .swapt{background:var(--felt);padding:12px;gap:8px}body[data-skin=n] .pc{border:0;border-radius:12px;background:#fdf9ef;box-shadow:0 3px 0 #e6dcc3,0 6px 0 var(--under)}
-body[data-skin=n] .pc.dealer{background:#fff0c4}body[data-skin=n] .pc.sel{box-shadow:0 0 0 3px #d8452f}
-body[data-skin=n] .bench{border:0;background:var(--soft);border-radius:16px;padding:10px}
-body[data-skin=n] .qr{border:0;box-shadow:0 2px 10px #0000001f}
-#view .devs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:18px}
-body[data-skin=n] .logbar button.on{background:#fbf5e6;color:#26302c;border:0}
-body[data-skin=n] .tico{border:0;height:40px;background:#fbf2dc;box-shadow:0 2px 0 #e6dcc3,0 4px 0 var(--under)}
-body[data-skin=n] .dev{box-shadow:0 1px 2px #0003,0 6px 16px #0b3a3326}
-body[data-skin=n] .paper{color:#26302c}
-body[data-skin=n] .fbody,body[data-skin=n] .ftab{background:#e5b550}
-body[data-skin=n] .endzone .link.danger{color:#ffc9bb}
-body[data-skin=n] #ask{border:0;border-radius:22px;box-shadow:0 20px 50px #0006}
-body[data-skin=n] .dshow{border:0;box-shadow:0 5px 0 #e6dcc3,0 10px 0 var(--under),0 24px 40px #0006;border-radius:18px}
-body[data-skin=n] .cast{border:0;box-shadow:0 8px 24px #0005}
-body[data-skin=n] .stk{border:0;box-shadow:0 6px 18px #0005}
-body[data-skin=n] .bseat{border:0;background:linear-gradient(#fffefa,#f8f2e3);box-shadow:0 5px 0 #e6dcc3,0 11px 0 var(--under),0 16px 18px #06332c55}body[data-skin=n] .bseat.dealer{background:linear-gradient(#fff8e0,#ffeab0)}
-body[data-skin=n] .blk{border:0;box-shadow:0 6px 16px #0b3a3326}body[data-skin=n] .bseats{padding-bottom:14px}
-body[data-skin=n] .medal i{border:0;box-shadow:0 3px 0 #b98522}body[data-skin=n] .medal.lock i{box-shadow:0 3px 0 #0000001f}
-body[data-skin=n] #view>.medals .medal small{color:var(--feltmute)}
-body[data-skin=n] #fx{background:#17594ff2}body[data-skin=n] #fx .tile{box-shadow:0 7px 0 #e6dcc3,0 15px 0 var(--under),0 30px 40px #0006}
+body[data-skin=n] :is(h1,h2,.sec,.card>b,.pay>b,.fhead b,.dshow>b,.cast,.toast,.achpop span b,.blk h3,.bhead h2,.huge){font-family:var(--sans)}
+body[data-skin=n] h1{font-size:1.75rem;font-weight:700;letter-spacing:.01em}
+body[data-skin=n]:not(.board)[data-tab=table] header h1{font-size:1.6rem}
+body[data-skin=n] h2{font-weight:700}
+body[data-skin=n] header small,body[data-skin=n][data-tab=table] header small{color:var(--feltmute);opacity:1}
+body[data-skin=n] .hbtns :is(#tv,#stkbtn,#gear,#invbtn){background:#ffffff14}
+body[data-skin=n] .hbtns #stkbtn{font:700 1rem/1 var(--sans)}
+body[data-skin=n] img.av{border-radius:30%}
+body[data-skin=n] button{transition:scale .14s var(--ease),background-color .18s,color .18s,opacity .18s}
+body[data-skin=n] button:active:not(:disabled):not(.seat):not(.row):not(.swin){scale:.96}
+body[data-skin=n] :focus-visible{outline:3px solid #e8b84a;outline-offset:2px}
+
+/* --- 牌桌 --- */
+body[data-skin=n]:not(.board) #view>.table{grid-template-columns:1fr 1.12fr 1fr;gap:10px 4px;padding:0;background:none}
+@media (max-width:859px){body[data-skin=n]:not(.board) #view>.table{align-content:space-evenly;max-height:600px}}
+body[data-skin=n] #view .seat{position:relative;justify-self:center;align-self:center;width:100%;gap:0;padding:4px 0;background:none;border:0;border-radius:18px;box-shadow:none;color:var(--felttext);animation:none;transition:background-color .15s}
+body[data-skin=n] #view .seat:active:not(:disabled){background:#ffffff14}
+body[data-skin=n] #view .seat .av{width:66px;height:66px;margin-bottom:5px}
+body[data-skin=n] #view .seat b{font-size:.95rem;font-weight:600;line-height:1.25;color:#dfeae4}
+body[data-skin=n] #view .seat .pt{font-size:2.5rem;line-height:1;color:#fff}
+body[data-skin=n] #view .seat .pt.neg{color:#ffab9c}
+body[data-skin=n] #view .seat :is(small,.ren){display:none}
+/* 方位：一張小牌靠在頭像旁邊；莊家是紅字的那張 */
+body[data-skin=n] #view .seat .w{top:42px;left:calc(50% + 20px);z-index:1;display:grid;place-items:center;width:25px;height:33px;border-radius:5px;background:#f8f9f5;color:#17211d;box-shadow:0 2px 0 #c4ccc3,0 3px 7px #04241d80;font:900 1.02rem/1 var(--serif)}
+body[data-skin=n] #view .seat.dealer .w{background:#c92f24;color:#fff;box-shadow:0 2px 0 #8d1c14,0 3px 7px #04241d80}
+body[data-skin=n] .seat .w.turn{animation:wturn .5s .1s var(--ease) both}@keyframes wturn{from{transform:perspective(200px) rotateY(180deg)}}
+body[data-skin=n] #view .seat.picked{background:#ffffff1f}
+/* 中間：電動桌的方位燈，亮的那一邊就是莊家 */
+body[data-skin=n] #view .streak{position:relative;width:100%;aspect-ratio:1;max-width:128px;margin:auto;justify-content:center;gap:1px;background:var(--deep);border-radius:22px;color:#f4f7f2}
+body[data-skin=n] .streak .lamp{position:absolute;inset:0;border-radius:inherit}
+body[data-skin=n] .streak .lamp::before{content:"";position:absolute;left:22%;right:22%;bottom:8px;height:5px;border-radius:5px;background:#ffc94d;box-shadow:0 0 14px 1px #ffc94d8c}
+body[data-skin=n] #view .streak>b{display:block;max-width:84%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 .92rem/1.4 var(--sans);color:#f4f7f2}
+body[data-skin=n] #view .streak strong{order:-1;font:700 1.9rem/1 var(--num);color:#ffc94d}body[data-skin=n] #view .streak.zero strong{display:none}
+body[data-skin=n] #view .streak span{font-size:.8rem;font-weight:500;color:#a9cbbf}
+body[data-skin=n] #view .streak u,body[data-skin=n] .streak .wd{display:none}
+.streak .lamp{display:none}body[data-skin=n] .streak .lamp{display:block}
+/* --- 按鈕 --- */
+body[data-skin=n] .gold{background:var(--accent);border:0;color:#fff;border-radius:14px;box-shadow:none;padding:15px;font-size:1.06rem;font-weight:700}
+body[data-skin=n] .huge{font-size:1.3rem;letter-spacing:.08em;text-indent:.08em;padding:16px;margin:0!important}
+body[data-skin=n] .gold:disabled{opacity:1;background:#dfe3dd;color:#98a19b}
+body[data-skin=n] .huge.practice{background:#e8b84a;color:#2c2004}
+body[data-skin=n] .three{gap:4px}
+body[data-skin=n] .three button{background:none;border:0;border-radius:14px;color:#dfeae4;box-shadow:none;font-weight:600;font-size:.84rem;gap:5px}
+body[data-skin=n] .three button:active:not(:disabled){background:#ffffff14}body[data-skin=n] .three button:disabled{opacity:.35}
+body[data-skin=n] .lastrow .skip{border:0;background:#ffffff14;color:#dfeae4}body[data-skin=n] .lastrow .skip.on{background:#e8b84a;border:0;color:#2c2004}
+body[data-skin=n] :is(#dlg,.ghost) button:not(.gold):not(.on):not(.link){border-color:var(--line)}
+body[data-skin=n] :is(.types,.seg,.pick) button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+body[data-skin=n] .pend{background:#fff;border:0;border-radius:18px;color:var(--ink)}
+body[data-skin=n] .waiting{background:var(--deep);border:0;border-radius:14px;padding:8px 10px;color:#f4f7f2}
+body[data-skin=n] .waiting button{border:0;border-radius:10px;background:#ffffff1f;color:#fff}
+body[data-skin=n]:not(.board) #note{background:var(--deep);color:#f4f7f2}
+body[data-skin=n][data-tab=score] .me{color:var(--ink);margin:4px 0 8px}
+/* --- 底欄 --- */
+body[data-skin=n] nav,body[data-skin=n][data-tab] nav{background:#f7f8f5;border-top:0;box-shadow:0 -1px 0 #0000001a}
+body[data-skin=n][data-tab=table] nav{background:var(--deep);box-shadow:none}
+body[data-skin=n] nav{transition:background-color .25s}
+body[data-skin=n] nav button{color:#7d8781;font-weight:600}body[data-skin=n] nav button.on{color:#17211d;font-weight:700}
+body[data-skin=n][data-tab=table] nav button{color:#86aea1}body[data-skin=n][data-tab=table] nav button.on{color:#fff}
+nav .ind{display:none}
+@media (max-width:859px){body[data-skin=n] nav{justify-content:flex-start;gap:0}body[data-skin=n] nav button{max-width:none}
+ body[data-skin=n] nav .ind{display:block;position:absolute;top:0;left:12px;width:calc((100% - 24px)/4);height:3px;transform:translateX(calc(var(--i,0)*100%));transition:transform .34s var(--ease)}
+ body[data-skin=n] nav .ind::before{content:"";position:absolute;inset:0 34%;border-radius:0 0 4px 4px;background:var(--accent)}body[data-skin=n][data-tab=table] nav .ind::before{background:#ffc94d}}
+body[data-skin=n] #view.enter{animation:tabx .3s var(--ease)}@keyframes tabx{from{opacity:0;transform:translateX(var(--dx,0))}}
+/* --- 戰績、紀錄、設定：一張紙，細線分隔，不要一塊一塊的卡片 --- */
+body[data-skin=n]:is([data-tab=score],[data-tab=log],[data-tab=set]):not(.board) #view{background:var(--bg);color:var(--ink);border-radius:22px 22px 0 0;padding:16px 16px 40px;margin:0 -16px;min-height:calc(100dvh - 90px)}
+body[data-skin=n]:is([data-tab=score],[data-tab=log],[data-tab=set]):not(.board) .app{padding-bottom:calc(60px + env(safe-area-inset-bottom))}
+body[data-skin=n]:is([data-tab=score],[data-tab=log],[data-tab=set]) header{margin-bottom:12px}
+body[data-skin=n] .group{background:none;border:0;border-radius:0;box-shadow:none;margin-bottom:22px}
+body[data-skin=n] .group :is(li,.row){background:none;padding-left:2px;padding-right:2px}
+body[data-skin=n] .group li.swp{padding:0}body[data-skin=n] li.swp>.swin,body[data-skin=n] div.swp>.swin{background:var(--bg);padding:13px 2px}
+body[data-skin=n] .group li.chosen,body[data-skin=n] .group li.chosen>.swin{background:#fbe9e6}
+body[data-skin=n] .group>:last-child,body[data-skin=n] .group>.swp:last-child .row{border-bottom:0}
+body[data-skin=n] .group .row>i,body[data-skin=n] li.tap::after,body[data-skin=n] .swin.tap::after{color:#b3bbb5}
+body[data-skin=n] .group em{font-family:var(--num);font-size:1.05rem;color:var(--mute)}
+body[data-skin=n] .row:active{background:var(--soft)}
+body[data-skin=n] .sec{margin:0 2px 2px;font-size:.88rem;font-weight:700;letter-spacing:0;color:var(--mute);opacity:1}
+body[data-skin=n] .card{background:none;border:0;box-shadow:none;border-radius:0;padding:0 2px;margin:0 0 22px}body[data-skin=n] .card>b{font-size:1.05rem;font-weight:700}
+body[data-skin=n] .awards{gap:0;border-block:1px solid var(--line);margin-bottom:8px}
+body[data-skin=n] .awards .card{margin:0;padding:12px 4px;border:0}body[data-skin=n] .awards .card+.card{border-left:1px solid var(--line)}body[data-skin=n] .awards .card>b{font-size:1.1rem}
+body[data-skin=n] .stats{gap:0 18px}body[data-skin=n] .stat{background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:11px 2px;box-shadow:none}
+body[data-skin=n] .seg{background:var(--soft);border-radius:12px;padding:3px}body[data-skin=n] .seg button{border-radius:9px;padding:9px 2px;color:var(--mute);font-weight:600}
+body[data-skin=n] .seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px #0000002e}
+body[data-skin=n] .logbar{color:var(--mute)}body[data-skin=n] .logbar button.on{background:var(--soft);border:0;color:var(--ink)}
+body[data-skin=n] .pick button:not(.on){background:var(--soft);border:0;color:var(--ink)}
+body[data-skin=n] #view .group li u{height:5px;border-radius:5px}
+body[data-skin=n].fresh #view :is(.group li u,.rate u){animation:growx .7s .12s var(--ease) both;transform-origin:0 50%}@keyframes growx{from{transform:scaleX(0)}}
+/* 個人檔案、設定 */
+body[data-skin=n] .folder{margin:0 0 22px}body[data-skin=n] .ftab{display:none}
+body[data-skin=n] .fbody,body[data-skin=n] .paper{background:none;padding:0;border-radius:0;box-shadow:none;color:var(--ink)}
+body[data-skin=n] .fhead .av{border:0;box-shadow:none;width:64px;height:64px}body[data-skin=n] .fhead b{font-size:1.35rem;font-weight:700}body[data-skin=n] .fhead small,body[data-skin=n] .fstats small{color:var(--mute)}
+body[data-skin=n] .paper .pencil{flex-direction:row;border:0;border-radius:20px;background:var(--soft);color:var(--ink);font-size:.82rem;padding:8px 12px;align-self:center}body[data-skin=n] .pencil .ic{width:16px;height:16px}
+body[data-skin=n] .fstats{border:0;border-block:1px solid var(--line);border-radius:0;margin:14px 0 10px}body[data-skin=n] .fstats span+span{border-left:1px solid var(--line)}body[data-skin=n] .fstats b{font-size:1.75rem}
+body[data-skin=n] .rate i,body[data-skin=n] .bars i{background:var(--soft);height:7px}body[data-skin=n] .bars .h i{background:none}body[data-skin=n] .bars u{background:var(--green)}body[data-skin=n] .bars .top u{background:var(--red)}
+body[data-skin=n] .paper .link{color:var(--green)}
+body[data-skin=n] .tico{width:30px;height:38px;border:0;border-radius:6px;background:#fff;box-shadow:0 0 0 1px #d8ddd6,0 3px 0 #14744f;font-size:1rem}
+body[data-skin=n] .row.item{padding:12px 2px}
+body[data-skin=n] #view .devs{gap:0 18px}body[data-skin=n] .devs .dev{background:none;border-bottom:1px solid var(--line);border-radius:0;padding:12px 2px;box-shadow:none}
+body[data-skin=n] .empty p{color:inherit;opacity:.75}
+body[data-skin=n] .medal i{border:0;border-radius:12px;width:46px;height:58px;background:#fff;color:var(--red);box-shadow:0 0 0 1px #d8ddd6,0 4px 0 #14744f}
+body[data-skin=n] .medal b{margin-top:8px}body[data-skin=n] .medal.lock i{background:var(--soft);color:#b3bbb5;box-shadow:none}
+body[data-skin=n] .badges span{background:#e4efe8;color:#0f5c3f}
+/* --- 大廳 --- */
+body[data-skin=n].lobby .lmain{display:flex;flex-direction:column;gap:12px;min-width:0}
+body[data-skin=n].lobby .lside{display:block;min-width:0}
+body[data-skin=n].lobby .lside>*{width:100%}
+body[data-skin=n] .lcard{border:0;border-radius:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);box-shadow:none;margin:0;padding:0 2px 14px}
+body[data-skin=n] .lcard .av{width:48px;height:48px}body[data-skin=n] .lcard .pt{font-size:1.9rem}
+body[data-skin=n] .mrank{border-radius:0;margin:14px 0 8px;padding:0 2px;background:none;color:var(--ink);box-shadow:none}
+body[data-skin=n] .mrank h3{font-size:.88rem;font-weight:700;color:var(--mute);opacity:1}body[data-skin=n] .mrank i{font:700 1.15rem var(--num);color:var(--mute)}body[data-skin=n] .mrank b{font:700 1.35rem/1 var(--num)}body[data-skin=n] .mrank div{padding:7px 0}
+body[data-skin=n] .lbtn{border:0;background:var(--soft);color:var(--ink);box-shadow:none;border-radius:14px;margin:4px 0 0}
+body[data-skin=n] .again{color:var(--feltmute)}body[data-skin=n] .homelink{color:var(--mute)}body .again{align-self:center}
+body[data-skin=n] .room{border:0;border-radius:14px;margin:0;background:#ffffff14;color:#f4f7f2;box-shadow:none}body[data-skin=n] .room small{color:var(--feltmute)}body[data-skin=n]:not(.lobby) .room{background:var(--soft);color:var(--ink);margin-bottom:14px}body[data-skin=n]:not(.lobby) .room small{color:var(--mute)}
+@media (max-width:859px){
+ body[data-skin=n].lobby .app{padding-bottom:0}
+ body[data-skin=n].lobby #view{gap:22px}
+ body[data-skin=n].lobby .lside{background:var(--bg);color:var(--ink);border-radius:22px 22px 0 0;margin:0 -16px;padding:18px 16px calc(24px + env(safe-area-inset-bottom));min-height:max(300px,calc(100dvh - 520px))}
+}
+body[data-skin=n] .ltable{max-width:none;grid-template-columns:62px minmax(0,214px) 62px;grid-template-rows:62px 200px 62px;gap:10px 14px;justify-content:center;background:none;padding:0;margin:0}
+body[data-skin=n] .felt{position:relative;border:0;border-radius:22px;background:var(--deep);box-shadow:none;padding:34px;gap:6px;overflow:hidden}
+body[data-skin=n] .felt b{font:700 1.12rem var(--sans)}body[data-skin=n] .felt small{color:var(--feltmute);opacity:1}
+body[data-skin=n] .felt em{background:#f4f7f2;color:var(--ink);margin-top:4px}
+body[data-skin=n] .mix,.wall,.nobody{display:none}body[data-skin=n] .nobody{display:block}
+body[data-skin=n] .lseat,body[data-skin=n] .lseat .av{width:56px;height:56px;border-radius:30%}
+body[data-skin=n] .lseat{border:0;font-size:0;line-height:0;align-content:center;background:#ffffff0f}body[data-skin=n] .lseat.on{background:none;animation:none}
+body[data-skin=n] .lseat:not(.on)::before{content:attr(data-w);font:900 1.2rem/1 var(--serif);color:#ffffff59}
+body[data-skin=n] .lseat.in{animation:sitin .45s var(--ease) both}@keyframes sitin{from{opacity:0;transform:scale(.4)}60%{transform:scale(1.08)}}
+/* 四面牌牆：牌背朝上，一疊兩張 */
+body[data-skin=n] .wall{display:block;position:absolute;--g:repeating-linear-gradient(var(--a),#f8f9f5 0 13px,#0000 13px 15px)}
+body[data-skin=n] .wall:is(.n,.s){--a:90deg;width:148px;left:calc(50% - 74px);height:15px;background:var(--g),linear-gradient(#c4ccc3 0 0);background:linear-gradient(#0000 10px,#0b4338 0 11px,#0000 0),var(--g)}
+body[data-skin=n] .wall:is(.e,.w){--a:0deg;height:133px;top:calc(50% - 66px);width:13px;background:var(--g)}
+body[data-skin=n] .wall.n{top:12px}body[data-skin=n] .wall.s{bottom:12px}body[data-skin=n] .wall.e{right:12px}body[data-skin=n] .wall.w{left:12px}
+body[data-skin=n] .build .wall{animation:wallx .42s var(--ease) both}body[data-skin=n] .build .wall:is(.e,.w){animation-name:wally}
+body[data-skin=n] .build .wall.e{animation-delay:.14s}body[data-skin=n] .build .wall.s{animation-delay:.28s}body[data-skin=n] .build .wall.w{animation-delay:.42s}
+@keyframes wallx{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}@keyframes wally{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
+/* --- 視窗 --- */
+body[data-skin=n] :is(#dlg,.ghost) h2{font-size:1.4rem}
+body[data-skin=n] :is(#dlg,.ghost) .opt,body[data-skin=n] .stks button{background:#fff;border-radius:14px}
+body[data-skin=n] .pcells{gap:6px}
+body[data-skin=n] .pcell{border:0;border-radius:16px;background:none;box-shadow:none;padding:8px 2px}
+body[data-skin=n] .pcell .av{width:52px;height:52px}body[data-skin=n] .pcell:is(.lose,.zimo) .av{width:36px;height:36px}body[data-skin=n] .pcell b{font-weight:600}
+body[data-skin=n] .pcell:is(.win,.zimo).on{background:var(--green);color:#fff}body[data-skin=n] .pcell.lose.on{background:var(--red);color:#fff}
+body[data-skin=n] .tpad button{border:0;border-radius:10px;background:var(--soft);box-shadow:none;font-size:1.4rem}body[data-skin=n] .tpad button.on{background:var(--ink);color:#fff}
+body[data-skin=n] .rsec h3{color:var(--mute);font-weight:600}body[data-skin=n] .rlink{color:var(--green)}
+body[data-skin=n] .rchips .pt{font-size:1.8rem}
+/* 開桌：桌子在上，朋友在下，點誰誰就走過去坐 */
+body[data-skin=n] :is(#dlg,.ghost) .check.pickseats{background:var(--felt);border-radius:20px;padding:8px 12px;gap:0;max-width:none}
+body[data-skin=n] :is(#dlg,.ghost) .check .seat{background:none;border:0;box-shadow:none;color:#f4f7f2;padding:5px 2px;border-radius:16px;opacity:1}
+body[data-skin=n] :is(#dlg,.ghost) .check .seat .av{width:48px;height:48px;margin-bottom:2px}body[data-skin=n] :is(#dlg,.ghost) .check .seat b{font-size:.92rem;font-weight:600}body[data-skin=n] :is(#dlg,.ghost) .check .seat small{color:var(--feltmute);font-size:.72rem}
+body[data-skin=n] :is(#dlg,.ghost) .check .seat.dealer small{color:#ffc94d}
+body[data-skin=n] :is(#dlg,.ghost) .check .seat.free .plus{width:48px;height:48px;margin-bottom:2px;border-radius:30%;background:#ffffff14;color:#ffffff80;font-size:1.3rem;line-height:46px}body[data-skin=n] :is(#dlg,.ghost) .check .seat.free b{color:var(--feltmute)}
+body[data-skin=n] :is(#dlg,.ghost) .check .seat.picked{background:#ffffff26}
+body[data-skin=n] .pool{gap:4px}body[data-skin=n] .pool button,body[data-skin=n] .pool button.on{background:none;border:0;border-radius:16px;padding:8px 2px;color:var(--ink)}
+body[data-skin=n] .pool .av{width:52px;height:52px;transition:opacity .25s}body[data-skin=n] .pool span{font-weight:600}
+body[data-skin=n] .pool button.on:not(.rest) .av{opacity:.22}body[data-skin=n] .pool button.on:not(.rest) span{color:#98a19b}
+body[data-skin=n] .swapt{background:var(--felt);border-radius:20px;padding:12px;gap:8px}body[data-skin=n] .pc{border:0;border-radius:16px;background:#ffffff14;color:#f4f7f2;box-shadow:none}body[data-skin=n] .pc small{color:var(--feltmute)}
+body[data-skin=n] .pc.dealer small{color:#ffc94d}body[data-skin=n] .pc.sel{background:#f4f7f2;color:var(--ink)}body[data-skin=n] .pc.sel small{color:var(--mute)}
+body[data-skin=n] .bench{border:0;background:var(--soft);border-radius:16px;padding:10px}body[data-skin=n] .bench .pc{background:#fff;color:var(--ink)}body[data-skin=n] .bench .pc small{color:var(--mute)}
+body[data-skin=n] .qr{border:0;box-shadow:none}
+body[data-skin=n] .pay{border:0;border-radius:16px;background:var(--soft)}
+body[data-skin=n] .podium u{background:var(--soft);color:var(--mute);border-radius:10px 10px 0 0}body[data-skin=n] .podium .p1 u{background:var(--green);color:#fff}
+body[data-skin=n] #ask{border:0;border-radius:20px;box-shadow:0 20px 50px #0006}
+/* --- 胡牌：一條紅布橫過整桌 --- */
+#fx .band{display:none}
+body[data-skin=n] #fx{padding:0;background:#062c24d9;gap:16px}body[data-skin=n] #fx.bye{pointer-events:none;animation:fxbye .22s ease-in both}@keyframes fxbye{to{opacity:0}}
+body[data-skin=n] #fx :is(.tile,h3){display:none}
+body[data-skin=n] #fx .band{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;width:100%;padding:26px max(20px,calc(50% - 300px));background:#c92f24;color:#fff;text-align:left;animation:bandin .34s cubic-bezier(.6,0,.15,1) both}
+@keyframes bandin{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+body[data-skin=n] #fx .gl{position:absolute;inset:0;display:grid;place-items:center end;overflow:hidden;padding-right:24%;font:900 11.5rem/1 var(--serif);white-space:nowrap;color:#b32519;animation:glin .7s .1s var(--ease) both}@keyframes glin{from{transform:translateX(70px);opacity:0}}
+body[data-skin=n] #fx .band>:not(.gl){position:relative}
+body[data-skin=n] #fx .band .av{width:84px;height:84px}
+body[data-skin=n] #fx .band b{display:block;font-size:1.55rem;font-weight:700;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}body[data-skin=n] #fx .band small{color:#ffd9d3;font-size:.95rem}
+body[data-skin=n] #fx .band strong{font:700 5.2rem/.9 var(--num);animation:slam .36s .2s cubic-bezier(.2,.9,.3,1) both}body[data-skin=n] #fx .band em{font:700 1.2rem var(--sans);margin-left:4px}
+@keyframes slam{from{opacity:0;transform:scale(2.1)}70%{opacity:1;transform:scale(.95)}}
+body[data-skin=n] #fx.big .band{padding-block:52px}body[data-skin=n] #fx.big .band strong{font-size:7rem}
+body[data-skin=n] #fx .tags:empty{display:none}body[data-skin=n] #fx .tags span{background:#ffffff1f;color:#fff;border:0}
+.trav{position:fixed!important;z-index:20;pointer-events:none;object-fit:cover}
+body[data-skin=n] .coin{width:17px;height:17px;border:0;background:radial-gradient(circle,#c92f24 0 2.5px,#f8f9f5 3px 4.5px,#14744f 5px 6.5px,#f8f9f5 7px);box-shadow:0 2px 5px #04241d80}
+body[data-skin=n] .float{font:700 2.6rem/1 var(--num);text-shadow:0 2px 10px #04241dcc}body[data-skin=n] .float.up{color:#fff}body[data-skin=n] .float.down{color:#ffab9c}
+body[data-skin=n] .zhuang{display:none}body[data-skin=n] .mj{background:#f8f9f5;border:0;box-shadow:0 3px 0 #c4ccc3,0 6px 10px #04241d80}
+body[data-skin=n] .toast{background:#17211d;border-radius:16px;font-size:1.7rem;font-weight:700}
+body[data-skin=n] .dshow{border:0;border-radius:20px;background:#fff;color:var(--ink);box-shadow:0 18px 50px #04241d99}body[data-skin=n] .dshow>b{font-size:1.5rem;font-weight:700;color:var(--ink)}
+body[data-skin=n] .cast{border:0;border-radius:14px;background:#17211d;color:#fff;box-shadow:0 10px 30px #04241d99;font-size:1.02rem;font-weight:700}
+body[data-skin=n] .stk{border:0;border-radius:18px;background:#fff;color:var(--ink);box-shadow:0 10px 30px #04241d80}
+body[data-skin=n] .achpop{border:0;border-radius:18px;background:#17211d}body[data-skin=n] .achpop span b{color:#fff;font-weight:700}
+body[data-skin=n] #mvp{background:var(--felt)}body[data-skin=n] #mvp .crown{display:none}body[data-skin=n] #mvp>.av{border:0;margin-top:14px}body[data-skin=n] #mvp small{letter-spacing:0;color:#ffc94d}body[data-skin=n] #mvp strong{color:#fff}body[data-skin=n] #mvp .ms span{background:#ffffff14}
+/* --- 中央螢幕 --- */
+body[data-skin=n] .bseat{border:0;border-radius:20px;background:var(--deep);color:#f4f7f2;box-shadow:none}body[data-skin=n] .bseat.dealer{background:var(--deep);box-shadow:inset 0 5px 0 #ffc94d}
+body[data-skin=n] .bseat small{color:#ffc94d;opacity:1}body[data-skin=n] .bseat .pos{color:#fff}body[data-skin=n] .bseat .neg{color:#ffab9c}
+body[data-skin=n] .blk{border:0;border-radius:18px;background:#f7f8f5;box-shadow:none}
 body[data-skin=n] #gate button{border:0}
-@media (max-height:745px),(display-mode:standalone) and (max-height:830px){body[data-skin=n] #view .seat .av{width:38px;height:38px}body[data-skin=n]:not(.board) #view>.table{padding:9px 10px 18px;gap:13px 8px}body[data-skin=n] .huge{font-size:1.45rem;padding:10px}body[data-skin=n]:not(.board)[data-tab=table] #view{gap:9px}body[data-skin=n] .acts{gap:9px}body[data-skin=n] .three button{min-height:52px;padding:6px 4px}}
-@media (max-height:690px){body[data-skin=n] #view .seat{padding:5px 4px 4px}body[data-skin=n] #view .seat .av{width:32px;height:32px}body[data-skin=n] #view .seat .pt{font-size:1.5rem}body[data-skin=n] .streak{max-width:104px!important}}
-@media (min-width:860px){body[data-skin=n]:not(.board) #view>.table{padding:20px 16px 28px}body[data-skin=n] nav,body[data-skin=n][data-tab] nav{border-right:0}
- body[data-skin=n].lobby .ltable{max-width:none;grid-template-columns:88px minmax(0,340px) 88px;grid-template-rows:88px 250px 88px;padding:28px}
- body[data-skin=n].lobby .felt::before{--n:1;background-size:232px 8px,232px 4px,232px 8px,232px 4px,9px 180px,9px 180px}}
+/* 矮一點的手機 */
+@media (max-width:859px) and (max-height:799px),(display-mode:standalone) and (max-width:859px) and (max-height:900px){body[data-skin=n] #view .seat .av{width:54px;height:54px}body[data-skin=n] #view .seat .w{top:31px;left:calc(50% + 14px)}body[data-skin=n] #view .seat .pt{font-size:2.15rem}body[data-skin=n] .huge{padding:13px}body[data-skin=n]:not(.board)[data-tab=table] #view{gap:6px}body[data-skin=n] .acts{gap:6px}body[data-skin=n] .three button{min-height:50px;padding:4px}body[data-skin=n]:not(.board) #view>.table{gap:4px}}
+@media (max-width:859px) and (max-height:690px),(display-mode:standalone) and (max-width:859px) and (max-height:720px){body[data-skin=n] #view .seat .av{width:44px;height:44px;margin-bottom:2px}body[data-skin=n] #view .seat .w{top:23px;left:calc(50% + 10px);width:22px;height:28px;font-size:.9rem}body[data-skin=n] #view .seat .pt{font-size:1.85rem}body[data-skin=n] .streak{max-width:104px!important}}
+@media (max-width:859px) and (max-height:899px){body[data-skin=n] #view:has(.acts>.waiting,.acts>.pend:not(.live)) .seat .av{width:44px;height:44px;margin-bottom:2px}body[data-skin=n] #view:has(.acts>.waiting,.acts>.pend:not(.live)) .seat .w{top:23px;left:calc(50% + 10px)}body[data-skin=n] #view:has(.acts>.waiting,.acts>.pend:not(.live)) .seat .pt{font-size:1.9rem}body[data-skin=n] #view:has(.acts>.waiting,.acts>.pend:not(.live)) .streak{max-width:104px}}
+@media (min-height:880px) and (max-width:859px) and (not (display-mode:standalone)){body[data-skin=n] #view .seat .av{width:76px;height:76px}body[data-skin=n] #view .seat .w{top:50px;left:calc(50% + 24px)}body[data-skin=n] #view .seat .pt{font-size:2.8rem}}
+/* 電腦、iPad 橫向 */
+@media (min-width:860px){
+ body[data-skin=n]:not(.board) #view>.table{background:var(--deep);border-radius:28px;padding:26px 16px}body[data-skin=n]:not(.board) #view .streak{background:var(--felt)}
+ body[data-skin=n] nav,body[data-skin=n][data-tab] nav{border-right:0;box-shadow:none}
+ body[data-skin=n]:is([data-tab=score],[data-tab=log],[data-tab=set]):not(.board) #view{border-radius:22px;padding:24px;margin:0}
+ body[data-skin=n].lobby .lside{background:var(--bg);color:var(--ink);border-radius:22px;padding:20px}
+ body[data-skin=n].lobby .ltable{max-width:none;grid-template-columns:88px minmax(0,340px) 88px;grid-template-rows:88px 300px 88px}
+ body[data-skin=n].lobby .wall:is(.n,.s){width:253px;left:calc(50% - 126px)}body[data-skin=n].lobby .wall:is(.e,.w){height:223px;top:calc(50% - 111px)}
+ body[data-skin=n].lobby .lseat,body[data-skin=n].lobby .lseat .av{width:80px;height:80px}}
+
+.pvn{background:#0f5446;color:#fff;display:grid;grid-template:1fr 1fr 1fr auto/1fr 1fr 1fr;place-items:center;padding:8px;font-size:11px}.pvn .av{width:30px;height:30px;border-radius:30%;margin:auto}.pvn span{text-align:center}.pvn span b{display:block;font:700 17px/1.1 var(--num)}.pvn .neg{color:#ffab9c}
+.pvn s{grid-area:2/2;width:46px;height:46px;border-radius:10px;background:#0b4338;box-shadow:inset 0 -3px 0 #ffc94d;text-decoration:none}.pvn u{grid-area:4/1/5/4;width:100%;padding:7px 0;margin-top:6px;border-radius:8px;background:#c92f24;text-decoration:none;font-weight:700;text-align:center}
 </style></head><body>
 <div id="splash" aria-hidden="true"><style>
-#splash{position:fixed;inset:0;z-index:99999;background:#227469;overflow:hidden;animation:spOut .35s ease 3.3s forwards}
+#splash{position:fixed;inset:0;z-index:99999;background:#0f5446;overflow:hidden;animation:spOut .35s ease 3.3s forwards}
 #splash.done{display:none}
 #splash.quick{animation:spOut .25s ease .65s forwards}#splash.quick .slam,#splash.quick .zimo,#splash.quick p{display:none}#splash.quick .stage,#splash.quick .row3{animation:none}
 #splash.quick .row3 i:nth-child(n){animation-duration:.3s}#splash.quick .row3 i:nth-child(1){animation-delay:0s}#splash.quick .row3 i:nth-child(2){animation-delay:.07s}#splash.quick .row3 i:nth-child(3){animation-delay:.14s}
 #splash .stage{position:absolute;inset:0;animation:spShake .42s linear 2.02s}
 #splash .row3{position:absolute;left:0;right:0;top:calc(50% - 70px);display:flex;justify-content:center;gap:12px;perspective:600px;animation:spUp .45s cubic-bezier(.6,0,.3,1) 1.3s forwards}
-#splash .row3 i{width:74px;height:98px;border-radius:14px;background:#fffefa;box-shadow:0 4px 0 #e6dcc3,0 11px 0 #e0a93a,0 18px 24px #0004;display:grid;place-items:center;font:normal 900 46px "MJ Serif","Noto Serif TC","Songti TC",serif;color:#2a2320;opacity:0;animation:spDrop .5s cubic-bezier(.2,1.5,.4,1) forwards}
+#splash .row3 i{width:74px;height:98px;border-radius:14px;background:#fffefa;box-shadow:0 5px 0 #cfd6cd,0 18px 26px #0005;display:grid;place-items:center;font:normal 900 46px "MJ Serif","Noto Serif TC","Songti TC",serif;color:#2a2320;opacity:0;animation:spDrop .5s cubic-bezier(.2,1.5,.4,1) forwards}
 #splash .row3 i:nth-child(1){animation-delay:.1s}#splash .row3 i:nth-child(2){animation-delay:.3s;color:#c2453a}#splash .row3 i:nth-child(3){animation-delay:.5s}
 #splash .row3 i:nth-child(n){will-change:transform}
 #splash p{position:absolute;left:0;right:0;top:calc(50% + 56px);margin:0;text-align:center;color:#fffefa;font-weight:700;letter-spacing:.35em;text-indent:.35em;opacity:0;animation:spSub .75s ease .85s forwards}
 #splash .slam{position:absolute;left:50%;top:56%;width:0;height:0}
-#splash .tile{position:absolute;left:-55px;top:-72px;width:110px;height:144px;border-radius:20px;background:#fffefa;border:4px solid #2a2320;box-sizing:border-box;box-shadow:0 14px 0 #1f6b4f,0 16px 0 3px #2a2320;display:grid;place-items:center;font:900 70px "MJ Serif","Noto Serif TC","Songti TC",serif;color:#c2453a;opacity:0;animation:spTile .55s cubic-bezier(.5,0,.9,.4) 1.5s forwards,spZoom .55s cubic-bezier(.6,0,.8,.3) 2.9s forwards}
+#splash .tile{position:absolute;left:-55px;top:-72px;width:110px;height:144px;border-radius:20px;background:#fffefa;box-sizing:border-box;box-shadow:0 9px 0 #cfd6cd,0 26px 34px #0006;display:grid;place-items:center;font:900 70px "MJ Serif","Noto Serif TC","Songti TC",serif;color:#c2453a;opacity:0;animation:spTile .55s cubic-bezier(.5,0,.9,.4) 1.5s forwards,spZoom .55s cubic-bezier(.6,0,.8,.3) 2.9s forwards}
 #splash .hand{position:absolute;left:-92px;top:-178px;width:300px;height:220px;opacity:0;animation:spHand .55s cubic-bezier(.5,0,.9,.4) 1.5s forwards,spLeave .4s ease-in 2.4s forwards}
 #splash .hand svg{width:100%;height:100%;display:block;overflow:visible}
 #splash .ring{position:absolute;left:-90px;top:-20px;width:180px;height:120px;border-radius:50%;border:6px solid #ffd978;opacity:0;animation:spRing .6s ease-out 2.02s}
 #splash .ring+.ring{animation-delay:2.14s;border-color:#fffefa}
-#splash .zimo{position:absolute;left:0;right:0;top:calc(56% + 108px);text-align:center;font:900 56px "MJ Serif","Noto Serif TC","Songti TC",serif;color:#ffd978;text-shadow:-3px -3px 0 #2a2320,3px -3px 0 #2a2320,-3px 3px 0 #2a2320,3px 3px 0 #2a2320,0 8px 0 #2a2320;opacity:0;animation:spZimo .9s cubic-bezier(.2,1.6,.4,1) 2.05s forwards}
+#splash .zimo{position:absolute;left:0;right:0;top:calc(56% + 108px);text-align:center;font:900 56px "MJ Serif","Noto Serif TC","Songti TC",serif;color:#ffd978;text-shadow:0 6px 18px #0006;opacity:0;animation:spZimo .9s cubic-bezier(.2,1.6,.4,1) 2.05s forwards}
 @keyframes spDrop{from{opacity:0;transform:translateY(-90px) rotateX(70deg)}to{opacity:1;transform:none}}
 @keyframes spSub{0%{opacity:0}40%,60%{opacity:.9}100%{opacity:0}}
 @keyframes spUp{to{transform:translateY(-150px) scale(.72)}}
@@ -830,7 +936,7 @@ body[data-skin=n] #gate button{border:0}
 @keyframes spZoom{from{opacity:1;transform:none}to{opacity:0;transform:scale(9)}}
 @keyframes spOut{to{opacity:0;visibility:hidden}}
 @media (prefers-reduced-motion:reduce){#splash .row3,#splash .stage{animation:none}#splash .row3 i{animation-duration:.01s;animation-delay:0s}#splash p,#splash .slam,#splash .zimo{display:none}#splash{animation-delay:.6s}}
-</style><div class="stage"><div class="row3"><i>開</i><i>一</i><i>桌</i></div><p>來打牌囉</p><div class="slam"><i class="ring"></i><i class="ring"></i><div class="tile">中</div><div class="hand"><svg viewBox="0 0 300 220" fill="none" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(128 92) rotate(42)"><path d="M-30 -96C-36 -70 -47 -42 -46 -10C-44 6 -26 10 -10 8C8 14 30 10 46 -4C54 -22 48 -66 38 -96Z" fill="#2a2320" stroke="#2a2320" stroke-width="10"/><path d="M-45.0 -14C-45.0 13.0 -46.0 18 -46.0 31.0C-46.0 43.15 -28.0 43.15 -28.0 31.0C-28.0 18 -21.0 13.0 -21.0 -14Z" fill="#2a2320" stroke="#2a2320" stroke-width="10"/><path d="M-26.5 -10C-26.5 25.0 -25.5 38 -25.5 49.5C-25.5 63.675 -4.5 63.675 -4.5 49.5C-4.5 38 0.5 25.0 0.5 -10Z" fill="#2a2320" stroke="#2a2320" stroke-width="10"/><path d="M-3.0 -8C-3.0 30.0 0.0 46 0.0 57.0C0.0 71.85 22.0 71.85 22.0 57.0C22.0 46 25.0 30.0 25.0 -8Z" fill="#2a2320" stroke="#2a2320" stroke-width="10"/><path d="M20.0 -12C20.0 22.0 26.0 34 26.0 45.0C26.0 59.85 48.0 59.85 48.0 45.0C48.0 34 48.0 22.0 48.0 -12Z" fill="#2a2320" stroke="#2a2320" stroke-width="10"/><path d="M30 -86C50 -76 72 -56 82 -38C87 -28 83 -19 75 -17C68 -15 62 -20 58 -26C54 -30 50 -30 45 -30L28 -36Z" fill="#2a2320" stroke="#2a2320" stroke-width="10"/><path d="M-30 -96C-36 -70 -47 -42 -46 -10C-44 6 -26 10 -10 8C8 14 30 10 46 -4C54 -22 48 -66 38 -96Z" fill="#f3c39a"/><path d="M-45.0 -14C-45.0 13.0 -46.0 18 -46.0 31.0C-46.0 43.15 -28.0 43.15 -28.0 31.0C-28.0 18 -21.0 13.0 -21.0 -14Z" fill="#f3c39a"/><path d="M-26.5 -10C-26.5 25.0 -25.5 38 -25.5 49.5C-25.5 63.675 -4.5 63.675 -4.5 49.5C-4.5 38 0.5 25.0 0.5 -10Z" fill="#f3c39a"/><path d="M-3.0 -8C-3.0 30.0 0.0 46 0.0 57.0C0.0 71.85 22.0 71.85 22.0 57.0C22.0 46 25.0 30.0 25.0 -8Z" fill="#f3c39a"/><path d="M20.0 -12C20.0 22.0 26.0 34 26.0 45.0C26.0 59.85 48.0 59.85 48.0 45.0C48.0 34 48.0 22.0 48.0 -12Z" fill="#f3c39a"/><path d="M30 -86C50 -76 72 -56 82 -38C87 -28 83 -19 75 -17C68 -15 62 -20 58 -26C54 -30 50 -30 45 -30L28 -36Z" fill="#f3c39a"/><path d="M-23 -2Q-25 14 -26 33" fill="none" stroke="#2a2320" stroke-width="3"/><path d="M-1 2Q-2 22 -3 50" fill="none" stroke="#2a2320" stroke-width="3"/><path d="M23 0Q23 22 24 50" fill="none" stroke="#2a2320" stroke-width="3"/><path d="M45 -12Q45 -34 30 -52" fill="none" stroke="#2a2320" stroke-width="3"/><path d="M-38 -10q5 -5 10 -1" fill="none" stroke="#dfa678" stroke-width="3.5"/><path d="M-18 -7q6 -5 11 0" fill="none" stroke="#dfa678" stroke-width="3.5"/><path d="M5 -5q6 -5 12 0" fill="none" stroke="#dfa678" stroke-width="3.5"/><path d="M29 -9q6 -5 11 0" fill="none" stroke="#dfa678" stroke-width="3.5"/><rect x="-41.5" y="22" width="10" height="17" rx="5.0" fill="#fbe0cd" stroke="#dfa678" stroke-width="2" transform="rotate(4 -36.5 31)"/><rect x="-20.6" y="41" width="12" height="17" rx="6.0" fill="#fbe0cd" stroke="#dfa678" stroke-width="2" transform="rotate(2 -14.6 50)"/><rect x="4.5" y="49" width="13" height="17" rx="6.5" fill="#fbe0cd" stroke="#dfa678" stroke-width="2" transform="rotate(0 11 58)"/><rect x="29.9" y="37" width="13" height="17" rx="6.5" fill="#fbe0cd" stroke="#dfa678" stroke-width="2" transform="rotate(-3 36.4 46)"/><rect x="68.5" y="-36" width="11" height="17" rx="5.5" fill="#fbe0cd" stroke="#dfa678" stroke-width="2" transform="rotate(-48 74 -27)"/><path d="M-37 -106L-78 -560L104 -560L45 -106Z" fill="#35506b" stroke="#2a2320" stroke-width="5"/><path d="M-18 -130L-30 -250" fill="none" stroke="#2a4157" stroke-width="5"/><path d="M-34 -108L42 -108L40 -84Q4 -76 -32 -84Z" fill="#fffefa" stroke="#2a2320" stroke-width="5"/></g></svg></div></div><div class="zimo">自摸！</div></div></div>
+</style><div class="stage"><div class="row3"><i>開</i><i>一</i><i>桌</i></div><p>來打牌囉</p><div class="slam"><i class="ring"></i><i class="ring"></i><div class="tile">中</div><div class="hand"><svg viewBox="0 0 300 220" fill="none" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(128 92) rotate(42)"><path d="M-30 -96C-36 -70 -47 -42 -46 -10C-44 6 -26 10 -10 8C8 14 30 10 46 -4C54 -22 48 -66 38 -96Z" fill="#0a3a30" stroke="#0a3a30" stroke-width="10"/><path d="M-45.0 -14C-45.0 13.0 -46.0 18 -46.0 31.0C-46.0 43.15 -28.0 43.15 -28.0 31.0C-28.0 18 -21.0 13.0 -21.0 -14Z" fill="#0a3a30" stroke="#0a3a30" stroke-width="10"/><path d="M-26.5 -10C-26.5 25.0 -25.5 38 -25.5 49.5C-25.5 63.675 -4.5 63.675 -4.5 49.5C-4.5 38 0.5 25.0 0.5 -10Z" fill="#0a3a30" stroke="#0a3a30" stroke-width="10"/><path d="M-3.0 -8C-3.0 30.0 0.0 46 0.0 57.0C0.0 71.85 22.0 71.85 22.0 57.0C22.0 46 25.0 30.0 25.0 -8Z" fill="#0a3a30" stroke="#0a3a30" stroke-width="10"/><path d="M20.0 -12C20.0 22.0 26.0 34 26.0 45.0C26.0 59.85 48.0 59.85 48.0 45.0C48.0 34 48.0 22.0 48.0 -12Z" fill="#0a3a30" stroke="#0a3a30" stroke-width="10"/><path d="M30 -86C50 -76 72 -56 82 -38C87 -28 83 -19 75 -17C68 -15 62 -20 58 -26C54 -30 50 -30 45 -30L28 -36Z" fill="#0a3a30" stroke="#0a3a30" stroke-width="10"/><path d="M-30 -96C-36 -70 -47 -42 -46 -10C-44 6 -26 10 -10 8C8 14 30 10 46 -4C54 -22 48 -66 38 -96Z" fill="#f3c39a"/><path d="M-45.0 -14C-45.0 13.0 -46.0 18 -46.0 31.0C-46.0 43.15 -28.0 43.15 -28.0 31.0C-28.0 18 -21.0 13.0 -21.0 -14Z" fill="#f3c39a"/><path d="M-26.5 -10C-26.5 25.0 -25.5 38 -25.5 49.5C-25.5 63.675 -4.5 63.675 -4.5 49.5C-4.5 38 0.5 25.0 0.5 -10Z" fill="#f3c39a"/><path d="M-3.0 -8C-3.0 30.0 0.0 46 0.0 57.0C0.0 71.85 22.0 71.85 22.0 57.0C22.0 46 25.0 30.0 25.0 -8Z" fill="#f3c39a"/><path d="M20.0 -12C20.0 22.0 26.0 34 26.0 45.0C26.0 59.85 48.0 59.85 48.0 45.0C48.0 34 48.0 22.0 48.0 -12Z" fill="#f3c39a"/><path d="M30 -86C50 -76 72 -56 82 -38C87 -28 83 -19 75 -17C68 -15 62 -20 58 -26C54 -30 50 -30 45 -30L28 -36Z" fill="#f3c39a"/><path d="M-23 -2Q-25 14 -26 33" fill="none" stroke="#0a3a30" stroke-width="3"/><path d="M-1 2Q-2 22 -3 50" fill="none" stroke="#0a3a30" stroke-width="3"/><path d="M23 0Q23 22 24 50" fill="none" stroke="#0a3a30" stroke-width="3"/><path d="M45 -12Q45 -34 30 -52" fill="none" stroke="#0a3a30" stroke-width="3"/><path d="M-38 -10q5 -5 10 -1" fill="none" stroke="#dfa678" stroke-width="3.5"/><path d="M-18 -7q6 -5 11 0" fill="none" stroke="#dfa678" stroke-width="3.5"/><path d="M5 -5q6 -5 12 0" fill="none" stroke="#dfa678" stroke-width="3.5"/><path d="M29 -9q6 -5 11 0" fill="none" stroke="#dfa678" stroke-width="3.5"/><rect x="-41.5" y="22" width="10" height="17" rx="5.0" fill="#fbe0cd" stroke="#dfa678" stroke-width="2" transform="rotate(4 -36.5 31)"/><rect x="-20.6" y="41" width="12" height="17" rx="6.0" fill="#fbe0cd" stroke="#dfa678" stroke-width="2" transform="rotate(2 -14.6 50)"/><rect x="4.5" y="49" width="13" height="17" rx="6.5" fill="#fbe0cd" stroke="#dfa678" stroke-width="2" transform="rotate(0 11 58)"/><rect x="29.9" y="37" width="13" height="17" rx="6.5" fill="#fbe0cd" stroke="#dfa678" stroke-width="2" transform="rotate(-3 36.4 46)"/><rect x="68.5" y="-36" width="11" height="17" rx="5.5" fill="#fbe0cd" stroke="#dfa678" stroke-width="2" transform="rotate(-48 74 -27)"/><path d="M-37 -106L-78 -560L104 -560L45 -106Z" fill="#35506b" stroke="#0a3a30" stroke-width="5"/><path d="M-18 -130L-30 -250" fill="none" stroke="#2a4157" stroke-width="5"/><path d="M-34 -108L42 -108L40 -84Q4 -76 -32 -84Z" fill="#fffefa" stroke="#0a3a30" stroke-width="5"/></g></svg></div></div><div class="zimo">自摸！</div></div></div>
 <script>(()=>{const s=document.getElementById("splash");try{if(sessionStorage.mjSplash){s.className="done";return}sessionStorage.mjSplash=1;
 // 完整開場一天播一次，之後開 App 只閃一下就進去
 const day=new Date().toDateString();if(localStorage.mjSplashDay===day)s.className="quick";localStorage.mjSplashDay=day}catch(e){}
@@ -993,11 +1099,11 @@ const WIND=["東","南","西","北"], AREA=["s","e","n","w"];
 // [名稱, 台數, 最多次數, 預設開啟, 特殊id]
 const DEF=[["自摸",1,1,1,"zimo"],["門清",1,1,1,"menqing"],["花牌",1,8,1],["風牌／三元牌",1,5,1],["獨聽",1,1,1],["槓上開花",1,1,1],["海底撈月",1,1,1],["河底撈魚",1,1,1],["搶槓",1,1,1],["平胡",2,1,1],["全求人",2,1,1],["三暗刻",2,1,1],["花槓",2,2,1],["碰碰胡",4,1,1],["混一色",4,1,1],["小三元",4,1,1],["地聽",4,1,1],["四暗刻",5,1,1],["五暗刻",8,1,1],["清一色",8,1,1],["大三元",8,1,1],["小四喜",8,1,1],["天聽",8,1,1],["八仙過海",8,1,1],["七搶一",8,1,1],["大四喜",16,1,1],["字一色",16,1,1],["地胡",16,1,1],["天胡",24,1,1],["無字無花",2,1,0],["聽牌（宣告）",1,1,0],["明槓",1,4,0],["暗槓",2,4,0],["人胡",8,1,0]];
 const defRules=()=>DEF.map(([n,v,max,on,id])=>({n,v,max,on:!!on,id}));
-const fresh=()=>({rules:defRules(),dz:1,lz:2,players:["玩家1","玩家2","玩家3","玩家4"],seats:[0,1,2,3],dealer:0,streak:0,passes:0,base:30,per:10,hands:[],undo:[],off:[],setup:false,goal:0});
+const fresh=()=>({rules:defRules(),dz:1,lz:2,players:["玩家1","玩家2","玩家3","玩家4"],seats:[0,1,2,3],dealer:0,streak:0,passes:0,base:30,per:10,hands:[],undo:[],off:[],setup:false,goal:0,noConfirm:true});
 const load=v=>{const o=Object.assign(fresh(),{setup:!!(v.hands&&v.hands.length)},v);if(o.mode==="card")Object.assign(o,{hands:[],undo:[]},o.stash||{});delete o.mode;delete o.cardDealer;delete o.stash;return o};
 let S=fresh(), db=null, ready=false, booting=true;
 const $=id=>document.getElementById(id);
-const el=(tag,props={},...kids)=>{const n=Object.assign(document.createElement(tag),props);n.append(...kids.filter(k=>k!=null));return n};
+const el=(tag,{dataset,...props}={},...kids)=>{const n=Object.assign(document.createElement(tag),props);if(dataset)Object.assign(n.dataset,dataset);n.append(...kids.filter(k=>k!=null));return n};
 const sign=v=>(v>0?"+":"")+v, cls=v=>v>0?"pos":v<0?"neg":"";
 let netTimer;
 function net(text,kind){
@@ -1089,14 +1195,16 @@ const tone=p=>["#2f6f5e","#b5523b","#3d5a99","#8a6d1f","#7a4b8c","#2b7a8c","#a63
 let prof={}, myDoc={};
 const AVK=Object.keys(AV);
 const AVU={};
-const avURL=v=>AV[v]?AVU[v]??="data:image/svg+xml,"+encodeURIComponent(AV[v]):typeof v==="string"&&v.startsWith("data:image/jpeg;base64,")?v:null;
+// 「麻將牌」外觀的頭像不要粗黑框，其他外觀照原本的畫
+const flatAv=x=>x.replace(/<(circle|ellipse|rect|path|polygon)\b[^>]*>/g,m=>/fill="none"/.test(m)||!/fill="/.test(m)?m:m.replace(/ stroke="[^"]*"/,"").replace(/ stroke-width="[^"]*"/,""));
+const avURL=v=>{if(AV[v]){const n=document.body.dataset.skin==="n";return AVU[v+n]??="data:image/svg+xml,"+encodeURIComponent(n?flatAv(AV[v]):AV[v])}return typeof v==="string"&&v.startsWith("data:image/jpeg;base64,")?v:null};
 // 改過名字的人：舊名字對到現在的名字，戰績才不會分成兩個人
 function alias(n){const l=Object.values(prof);if(l.some(x=>x.nick===n))return n;const m=l.find(x=>Array.isArray(x.aka)&&x.aka.includes(n)&&x.nick);return m?m.nick:n}
 function avatarOf(name){
   const m=Object.values(prof).find(x=>x.nick===name&&avURL(x.av));
   return avURL(m?.av)||avURL(S.avs?.[name])||avURL(AVK[[...String(name)].reduce((a,c)=>(a*31+c.codePointAt(0))>>>0,7)%AVK.length]);
 }
-const face=name=>el("img",{className:"av"+(devName(name)?" dev":""),decoding:"sync",src:avatarOf(name),alt:""});
+const face=name=>el("img",{className:"av"+(devName(name)?" dev":""),decoding:"sync",src:avatarOf(name),alt:"",dataset:{n:name}});
 const av=p=>face(S.players[p]);
 const wind=i=>WIND[(i-S.dealer+4)%4];
 
@@ -1109,13 +1217,13 @@ function countUp(p,to){
   if(from!==to&&!still){const t0=performance.now();const f=now=>{const k=Math.min(1,(now-t0)/800);n.textContent=sign(Math.round(from+(to-from)*(1-(1-k)**3)));if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
   return n;
 }
-let lastSeats=null,lastStreak=0;
+let lastSeats=null,lastStreak=0,lastDealer=null;
 function seatCard(i,t,onclick,picked){
   const p=S.seats[i];
   const lead=t[p]>0&&t[p]===Math.max(...t);
   const changed=lastSeats&&lastSeats[i]!==p;
   const b=el("button",{className:"seat"+(lead?" lead":"")+(i===S.dealer?" dealer":"")+(picked?" picked":"")+(changed?" swapin":""),onclick},
-    el("em",{className:"w",textContent:wind(i)}),av(p),el("b",{textContent:S.players[p]}),countUp(p,t[p]),
+    el("em",{className:"w"+(lastDealer!=null&&lastDealer!==S.dealer?" turn":""),textContent:wind(i)}),av(p),el("b",{textContent:S.players[p]}),countUp(p,t[p]),
     el("small",{textContent:[i===S.dealer?"莊":"",relOf(i)].filter(Boolean).join("・")}),
     i===S.dealer&&S.streak?el("span",{className:"ren",textContent:"連"+S.streak}):"");
   const off=Math.max(0,mySeat());
@@ -1169,10 +1277,13 @@ const openHistory=()=>sheet({title:"歷史戰績",body:historyView(),foot:[btn("
 function lobbyTable(r,host){
   const who=r?[...new Set([r.id,...(r.allow||[])])].map(u=>u===r.id?hostName(r):prof[u]?.nick).filter(Boolean):[];
   return el("button",{className:"ltable",onclick:host},
-    ...[0,1,2,3].map(i=>el("span",{className:"lseat s"+i+(who[i]?" on":"")},who[i]?face(who[i]):"＋")),
-    el("span",{className:"felt"},...(r?[el("b",{textContent:r.name}),el("small",{textContent:(new Date(r.at).toDateString()===new Date().toDateString()?"今天開的":"還沒結算")+(who.length>4?`・${who.length} 人`:"")}),el("em",{textContent:r.id===me?"我的":inRoom(r)?"進入":waitingFor===r.id?"等同意":"加入"})]
-      :[el("span",{className:"mix"},el("i"),el("i"),el("i"),el("i")),el("small",{textContent:"點桌子開一桌"})])));
+    ...[0,1,2,3].map(i=>el("span",{className:"lseat s"+i+(who[i]?" on":"")+(who[i]&&!lobSeen.has(who[i])?" in":""),dataset:{w:WIND[i]}},who[i]?face(who[i]):"＋")),
+    el("span",{className:"felt"+(wallUp?"":" build")},...["n","e","s","w"].map(k=>el("i",{className:"wall "+k})),...(r?[el("b",{textContent:r.name}),el("small",{textContent:(new Date(r.at).toDateString()===new Date().toDateString()?"今天開的":"還沒結算")+(who.length>4?`・${who.length} 人`:"")}),el("em",{textContent:r.id===me?"我的":inRoom(r)?"進入":waitingFor===r.id?"等同意":"加入"})]
+      :[el("span",{className:"mix"},el("i"),el("i"),el("i"),el("i")),el("b",{className:"nobody",textContent:"還沒有人開桌"}),el("small",{textContent:"點桌子開一桌"})])));
 }
+// 牌牆只在第一次進大廳時砌一次；新加入的朋友才會跳進座位
+let wallUp=false;const lobSeen=new Set();
+const lobbyDone=()=>{if(!wallUp)setTimeout(()=>wallUp=true,1100);for(const x of $("view").querySelectorAll(".lseat img"))setTimeout(()=>x.dataset.n&&lobSeen.add(x.dataset.n),500)};
 function monthRank(){
   const d=new Date(), list=Object.values(collect(history().filter(g=>{const x=new Date(g.at);return x.getMonth()===d.getMonth()&&x.getFullYear()===d.getFullYear()}))).filter(a=>a.hands).sort((a,b)=>b.total-a.total).slice(0,3);
   return el("div",{className:"mrank",onclick:openHistory},el("h3",{textContent:"本月排行"}),
@@ -1225,7 +1336,41 @@ const soon=()=>{if(Date.now()-pressing<1500){dirty=true;return}if(!soonId)soonId
 document.addEventListener("pointerdown",()=>pressing=Date.now(),true);
 for(const x of ["pointerup","pointercancel"])document.addEventListener(x,()=>{pressing=0;setTimeout(()=>{if(dirty&&!pressing)soon()},80)},true);
 setInterval(()=>{if(dirty&&!pressing)soon()},1000);
-function goTab(k){if(tab!==k){const v=$("view");v.classList.remove("enter");void v.offsetWidth;v.classList.add("enter")}tab=k;render();scrollTo({top:0})}
+/* ---------- 位移動畫：人從哪裡來，就從哪裡走過來 ---------- */
+let freshT=0, carry=null;
+// 頭像從舊位置移到現在的位置，中間微微抬起來再放下
+function glide(node,from,delay=0){
+  if(still||!node||!from||!from.width)return false;
+  const t=node.getBoundingClientRect();if(!t.width)return false;
+  const dx=from.left+from.width/2-t.left-t.width/2, dy=from.top+from.height/2-t.top-t.height/2, k=from.width/t.width, far=Math.hypot(dx,dy);
+  if(far<4)return false;
+  const lift=Math.min(26,far*.14), host=node.closest("button")||node;host.style.position="relative";host.style.zIndex=3;
+  node.animate([{transform:`translate(${dx}px,${dy}px) scale(${k})`,easing:"cubic-bezier(.45,0,.75,.6)"},{transform:`translate(${dx*.45}px,${dy*.45-lift}px) scale(${(k+1)/2*1.16})`,offset:.45,easing:"cubic-bezier(.2,.6,.3,1)"},{transform:"none"}],{duration:Math.min(560,340+far*.5),delay,fill:"backwards"}).onfinish=()=>{host.style.zIndex=""};
+  return true;
+}
+const facesIn=(root,sel)=>{const o={};if(root)for(const x of root.querySelectorAll(sel)){const r=x.getBoundingClientRect();if(r.width)o[x.dataset.n]=r}return o};
+// 換到另一個畫面時，用替身飛過去（開打、從大廳進房間）
+function travel(rects){
+  if(still||!rects)return;let k=0;
+  for(const s of $("view").querySelectorAll(".seat[data-p]")){
+    const to=s.querySelector(".av"), r=rects[S.players[s.dataset.p]];if(!to||!r)continue;
+    const t=to.getBoundingClientRect(), c=to.cloneNode();c.className="av trav";
+    c.style.cssText=`left:${t.left}px;top:${t.top}px;width:${t.width}px;height:${t.height}px`;to.style.opacity=0;
+    const done=()=>{to.style.opacity="";c.remove()}, d=k++*55;document.body.append(c);
+    if(!glide(c,r,d))done();else{setTimeout(done,620+d);s.querySelectorAll("b,.pt,.w").forEach(x=>x.animate([{opacity:0},{opacity:1}],{duration:240,delay:380+d,fill:"backwards"}))}
+  }
+}
+const seatRects=v=>{const o={};for(const s of v.querySelectorAll(".seat[data-p]"))o[s.dataset.p]=s.getBoundingClientRect();const w=v.querySelector(".waiting"),a=w?.querySelector(".av");if(a&&!(w.dataset.p in o))o[w.dataset.p]=a.getBoundingClientRect();return o};
+function seatMoves(v,was,off){
+  if(carry){const c=carry;carry=null;if(Date.now()-c.t<3000)travel(c.r)}
+  else if(lastSeats&&lastSeats.join()!==S.seats.join())v.querySelectorAll(".seat[data-p]").forEach((s,k)=>glide(s,was[s.dataset.p],k*40));
+  // 中間的燈轉到新莊家那一邊
+  const lamp=v.querySelector(".lamp"), ang=d=>-90*((d-off+4)%4);if(!lamp)return;
+  lamp.style.transform=`rotate(${ang(S.dealer)}deg)`;
+  if(!still&&lastDealer!=null&&lastDealer!==S.dealer){let a=ang(lastDealer),b=ang(S.dealer);while(b-a>180)a+=360;while(a-b>180)a-=360;
+    lamp.animate([{transform:`rotate(${a}deg)`},{transform:`rotate(${b}deg)`}],{duration:700,easing:"cubic-bezier(.5,0,.2,1)"})}
+}
+function goTab(k){if(tab!==k){const v=$("view"),T=["table","score","log","set"];v.style.setProperty("--dx",(T.indexOf(k)>T.indexOf(tab)?1:-1)*30+"px");document.body.classList.add("fresh");clearTimeout(freshT);freshT=setTimeout(()=>document.body.classList.remove("fresh"),900);v.classList.remove("enter");void v.offsetWidth;v.classList.add("enter")}tab=k;render();scrollTo({top:0})}
 function render(){
   const t=totals(), v=$("view");
   document.body.classList.remove("lobby");
@@ -1236,13 +1381,13 @@ function render(){
   const [wd4,...goalTxt]=roundText().split("・");
   $("title").textContent={table:S.setup?wd4:"牌局",score:"戰績",log:"紀錄",set:"設定"}[tab];
   $("sub").textContent=S.setup?[tab==="table"?"":wd4,`第 ${played()+1} 局`,...goalTxt,goalTxt.length?`${S.base}／${S.per}`:`底 ${S.base}／台 ${S.per}`].filter(Boolean).join("・"):"";
-  document.querySelectorAll("nav button").forEach(b=>b.className=b.dataset.t===tab?"on":"");
+  document.querySelectorAll("nav button").forEach(b=>b.className=b.dataset.t===tab?"on":"");document.querySelector("nav").style.setProperty("--i",["table","score","log","set"].indexOf(tab));
   if(!S.setup){if(!ready&&(roomMode()?!loaded:booting)){v.replaceChildren(loader());return}v.replaceChildren(el("div",{className:"empty"},el("div",{className:"hero",textContent:"中"}),el("h2",{textContent:"開一桌"}),el("p",{textContent:ready?"今天誰打、底台、誰坐哪裡。":"等房主設定好就開始。"}),ready?btn("開始","gold wide",()=>setup()):"",roomMode()&&cur?btn("回大廳","link",leaveRoom):""));return}
   const sb=$("stkbtn");sb.hidden=!(roomMode()&&cur&&tab==="table"&&canW!==false&&S.setup);$("invbtn").hidden=!(roomMode()&&cur&&tab==="table");
   if(tab==="table"){
     const last=S.hands[S.hands.length-1], ex=extraTai(), who=S.players[S.seats[S.dealer]];
     const off=Math.max(0,mySeat());
-    const mid=el("div",{className:"streak"+(S.streak>lastStreak?" pop":"")},
+    const mid=el("div",{className:"streak"+(S.streak>lastStreak?" pop":"")+(S.streak?"":" zero")},el("i",{className:"lamp"}),
       ...[0,1,2,3].map(i=>el("i",{className:"wd "+AREA[(i-off+4)%4]+(i===S.dealer?" on":""),textContent:wind(i)})),
       el("strong",{textContent:S.streak?`連 ${S.streak}`:"莊"}),el("b",{textContent:who+" 做莊"}),
       el("span",{textContent:`莊家台 +${ex}`}),
@@ -1257,8 +1402,9 @@ function render(){
       btn(S.skipNext?"胡牌了・不記錄":"胡牌了","gold wide huge"+(S.skipNext?" practice":""),()=>record()),
       el("div",{className:"three"},ibtn("draw","流局",()=>ask("流局？",`${who} 連莊，分數不變。`,"流局",()=>drawHand(),"ok")),ibtn("pen","罰分",()=>penalty()),ibtn("swap","換人",()=>swap()),ibtn("undo","復原",()=>ask("復原上一步？",S.hands.length?"目前最後一局："+S.hands[S.hands.length-1].text:"回到上一步之前。","復原",undo),{disabled:!S.undo.length})),
       el("div",{className:"lastrow"},lastRow,skipBtn)]:[el("div",{className:"lastrow"},el("p",{className:"lasthand",textContent:lastTxt}))];
+    const was=seatRects(v);
     v.replaceChildren(...[mySeat()<0?meBar(t):null,tableEl(t,i=>record(i),[mid]),el("div",{className:"acts"},...acts.filter(Boolean))].filter(Boolean));
-    lastSeats=[...S.seats];lastStreak=S.streak;
+    seatMoves(v,was,off);lastSeats=[...S.seats];lastStreak=S.streak;lastDealer=S.dealer;
   }else if(tab==="score"){
     const seg=el("div",{className:"seg"},...[["now","本場"],["all","歷史"],["vs","分析"],["ach","成就"],["wrap","回顧"]].map(([k,x])=>btn(x,scoreView===k?"on":"",()=>{scoreView=k;render()})));
     const VIEWS={all:historyView,vs:analysisView,ach:achView,wrap:recapView};
@@ -1302,6 +1448,7 @@ function render(){
         btn("清空不存","link danger",()=>ask("清除這一場？","這場所有分數和紀錄都會丟掉，不會存進戰績。","清除",()=>{tab="table";commit(()=>{delete S.pend;Object.assign(S,{hands:[],undo:[],dealer:0,streak:0,passes:0,skipNext:false,skipH:null})})}))].filter(Boolean)));
   }
 }
+document.querySelector("nav").append(el("i",{className:"ind"}));
 document.querySelectorAll("nav button").forEach(b=>{b.prepend(icon(b.dataset.t));b.onclick=()=>goTab(b.dataset.t)});
 function undo(){if(busy())return;commit(()=>{const u=S.undo.pop();if(!u)return;S.hands.length=u.n;S.seats=u.seats;S.dealer=u.dealer;S.streak=u.streak;S.passes=u.passes})}
 function drawHand(){if(!ready||busy())return;
@@ -1388,14 +1535,14 @@ function cast(h){
   const lead=t=>t.indexOf(Math.max(...t));
   let msg="";
   const left=S.goal?S.goal*4-S.passes:null, moved=h.pd!==S.seats[S.dealer];
-  if(moved&&left===0)msg="🏁 預定的圈數打完了！";
-  else if(moved&&left===1)msg="⏳ 最後一莊！";
-  else if(S.streak>=3&&S.seats[S.dealer]===h.w)msg=`🔥 ${n(h.w)} 連 ${S.streak} 了！誰來阻止他`;
-  else if(run("w",h.w)>=3)msg=`🔥 ${n(h.w)} 連胡 ${run("w",h.w)} 把！`;
-  else if(h.l!=null&&run("l",h.l)>=2)msg=`💸 ${n(h.l)} 連放 ${run("l",h.l)} 槍…`;
-  else if(h.t>=8)msg=`💥 大牌！${n(h.w)} 一手 ${h.t} 台`;
-  else if(before[h.w]<0&&after[h.w]>0)msg=`📈 ${n(h.w)} 翻正了！`;
-  else if(i>=3&&lead(after)!==lead(before))msg=`👑 ${n(lead(after))} 衝上第一名！`;
+  if(moved&&left===0)msg="預定的圈數打完了！";
+  else if(moved&&left===1)msg="最後一莊！";
+  else if(S.streak>=3&&S.seats[S.dealer]===h.w)msg=`${n(h.w)} 連 ${S.streak} 了！誰來阻止他`;
+  else if(run("w",h.w)>=3)msg=`${n(h.w)} 連胡 ${run("w",h.w)} 把！`;
+  else if(h.l!=null&&run("l",h.l)>=2)msg=`${n(h.l)} 連放 ${run("l",h.l)} 槍…`;
+  else if(h.t>=8)msg=`大牌！${n(h.w)} 一手 ${h.t} 台`;
+  else if(before[h.w]<0&&after[h.w]>0)msg=`${n(h.w)} 翻正了！`;
+  else if(i>=3&&lead(after)!==lead(before))msg=`${n(lead(after))} 衝上第一名！`;
   if(!msg)return;
   document.querySelector(".cast")?.remove();clearTimeout(castTimer);
   const box=el("div",{className:"cast",textContent:msg});document.body.append(box);castTimer=setTimeout(()=>box.remove(),3600);
@@ -1450,10 +1597,10 @@ async function shareCard(head,sub,r,foot,pay=[]){
   const imgs={};await Promise.all(r.map(a=>new Promise(res=>{const m=new Image();m.onload=()=>{imgs[a.name]=m;res()};m.onerror=res;m.src=avatarOf(a.name)})));
   const c=document.createElement("canvas");c.width=1080;const top0=260+r.length*140, extra=pay.length?90+pay.length*56:0;c.height=520+r.length*140+extra;
   const x=c.getContext("2d"), text=(t,px,py,size,color,align="left")=>{x.font=`700 ${size}px system-ui,sans-serif`;x.fillStyle=color;x.textAlign=align;x.fillText(t,px,py)};
-  x.fillStyle="#10382c";x.fillRect(0,0,c.width,c.height);
+  x.fillStyle="#0f5446";x.fillRect(0,0,c.width,c.height);
   text(head,540,130,72,"#ffd978","center");
   text(sub,540,200,36,"#b9d3c8","center");
-  r.forEach((a,i)=>{const y=260+i*140;x.fillStyle=i?"#f7f3e8":"#ffd978";x.beginPath();x.roundRect(60,y,960,120,28);x.fill();
+  r.forEach((a,i)=>{const y=260+i*140;x.fillStyle="#f8f9f5";x.beginPath();x.roundRect(60,y,960,120,28);x.fill();
     text(["🥇","🥈","🥉"][i]||String(i+1),130,y+80,52,"#1d2a25","center");if(imgs[a.name]){x.save();x.beginPath();x.arc(225,y+60,42,0,7);x.clip();x.drawImage(imgs[a.name],183,y+18,84,84);x.restore()}text(a.name,290,y+62,44,"#1d2a25");text(a.line,290,y+102,28,"#6b746c");text(a.badge||"",640,y+64,30,"#a87612","center");
     text(sign(a.v),980,y+80,60,a.v<0?"#c2453a":"#1f7a55","right")});
   if(pay.length){text("誰要給誰",540,top0+50,40,"#ffd978","center");pay.forEach((p,i)=>text(p,540,top0+112+i*56,36,"#fff","center"))}
@@ -1488,7 +1635,7 @@ function waiting(){
   if(!bench.length||!S.hands.length)return null;
   const up=[...bench].sort((a,b)=>restRuns(b)-restRuns(a))[0];
   const down=[...S.seats].filter(p=>p!==S.seats[S.dealer]).sort((a,b)=>playRuns(b)-playRuns(a))[0];
-  return el("div",{className:"waiting"},av(up),el("span",{textContent:`${S.players[up]} 上、${S.players[down]} 下？`}),
+  return el("div",{className:"waiting",dataset:{p:up}},av(up),el("span",{textContent:`${S.players[up]} 上、${S.players[down]} 下？`}),
     btn("換","",()=>{if(!ready||busy())return;ask(`${S.players[up]} 換 ${S.players[down]}？`,"座位直接接手。","換人",()=>{commit(()=>{S.undo.push(snap());S.seats[S.seats.indexOf(down)]=up})})}),
     btn("自己選","",()=>swap()));
 }
@@ -1528,7 +1675,7 @@ function penFx(h){
 /* ---------- 圈數 ---------- */
 function goalBar(){
   if(!S.goal||S.passes<S.goal*4)return null;
-  return el("div",{className:"pend"},el("b",{textContent:`🏁 ${goalName(S.goal)}打完了！`}),el("span",{textContent:"要結算，還是再打一圈？"}),
+  return el("div",{className:"pend"},el("b",{textContent:`${goalName(S.goal)}打完了！`}),el("span",{textContent:"要結算，還是再打一圈？"}),
     el("div",{className:"two"},isHost()?btn("結算這一場","",endSession):"",btn("再打一圈","",()=>{if(ready)commit(()=>{S.goal++})})));
 }
 /* ---------- 設定頁 ---------- */
@@ -1865,6 +2012,7 @@ const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 // 更新紀錄：每次發佈在最上面加一則（id 要唯一）
 const NEWS=[
+  {id:"2026-12-25",date:"12/25",title:"整個重新設計",items:["記一局一頁就記完：誰胡、怎麼胡、幾台，下面直接看到分數","新的牌桌：人和分數直接在桌上，中間的燈會指向莊家","入座、換位子、胡牌、換莊都有動畫","掃 QR code 會自動敲門，房主按同意就進來","放槍預設不用本人確認，要的話到「設定 → 玩法」打開","開 App 更快，網路不好也打得開"]},
   {id:"2026-12-17d",date:"12/17",title:"上鎖了，多了連線燈",items:["原本的圈要輸入圈密碼（每台裝置一次）","房間密碼改由資料庫檢查","上方小燈：綠色已連線、黃色同步中、紅色沒連線"]},
   {id:"2026-12-17c",date:"12/17",title:"開桌一個畫面搞定",items:["點朋友就入座，不用一步步填","底台、圈數、密碼收在「更多設定」，會記住上次的","設定分成「我」「聲音」「關於 App」"]},
   {id:"2026-12-17b",date:"12/17",title:"更新公告、自摸開場",items:["開場多了一手自摸拍牌","有新功能時會跳一次公告","設定裡可以看過去的更新紀錄","調整主畫面版最上面的間距"]},
@@ -2058,6 +2206,7 @@ const closeSheet=()=>{
 function sheet({key,title,hint,step,of,back,body,foot,cn}){
   ghost?.remove();ghost=null;
   const keep=dlg.open&&dlg.dataset.t===title?dlg.querySelector(".body")?.scrollTop||0:0;
+  const had=dlg.open&&dlg.dataset.t===title?new Set([...dlg.querySelectorAll(".body .on")].map(x=>x.className+x.textContent)):null;
   dlg.dataset.k=key||title;dlg.dataset.t=title;
   const main=el("div",{className:"body"+(cn?" "+cn:"")},...body);
   dlg.replaceChildren(
@@ -2066,6 +2215,7 @@ function sheet({key,title,hint,step,of,back,body,foot,cn}){
   dlg.classList.toggle("still",dlg.open);
   if(!dlg.open)dlg.showModal();
   main.scrollTop=keep;
+  if(had&&!still)for(const x of main.querySelectorAll("button.on"))if(!had.has(x.className+x.textContent))x.animate([{scale:.93},{scale:1.04,offset:.55},{scale:1}],{duration:240,easing:"ease-out"});
 }
 // 點外面或往下拉可以關；填到一半的視窗不會被點掉
 const KEEP=new Set(["開桌","玩家和座位","我的檔案","裁一下","儲存中…","開房中…"]);
@@ -2092,6 +2242,7 @@ function record(win=null){
   const total=()=>mode==="type"?handTai():tai;
   const cell=(i,label,cn,on,fn,off)=>el("button",{className:"pcell "+cn+(on?" on":""),ariaPressed:String(!!on),disabled:!!off,onclick:fn},av(pid(i)),el("b",{textContent:label}));
   const sec=(t,right)=>el("div",{className:"rsec"},el("h3",{textContent:t}),right||"");
+  dlg.dataset.sum="";
   function draw(){
     const n=total(), done=win!=null&&lose!==undefined&&n!=null;
     const who=el("div",{className:"pcells"},...order().map(i=>cell(i,name(i),"win",win===i,()=>{if(win!==i){if(lose===i||lose===null){lose=undefined;setZimo(false)}win=i}draw()})));
@@ -2115,8 +2266,10 @@ function record(win=null){
     dlg.querySelector(".foot .gold").disabled=!ok;
     if(!ok)return box.replaceChildren(el("p",{textContent:win==null?"先點贏家":lose===undefined?`${name(win)} 自摸，還是誰放槍？`:"再選幾台，莊家和連莊的台會自動加"}));
     const extra=win===S.dealer||lose===S.dealer||lose===null?extraTai():0;
+    const sig=[win,lose,n].join(), move=!still&&dlg.dataset.sum!==sig;dlg.dataset.sum=sig;
     box.replaceChildren(el("div",{className:"rchips"},...deltas(win,lose,n).slice().reverse().map(([p,x])=>el("span",{},av(p),el("b",{className:"pt "+cls(x),textContent:sign(x)})))),
       el("small",{textContent:extra?(win===S.dealer||lose===S.dealer?`含莊家台 +${extra}`:`莊家多付 ${extra} 台`):""}));
+    if(move)box.querySelectorAll(".rchips>span").forEach((x,k)=>x.animate([{opacity:0,transform:"translateY(10px)"},{opacity:1,transform:"none"}],{duration:220,delay:k*45,easing:"ease-out",fill:"backwards"}));
   }
   function save(){
     const n=total();if(win==null||lose===undefined||n==null)return;
@@ -2240,7 +2393,7 @@ function play(h){
     const from=seatEl(p);if(!from)return;
     const [ax,ay]=mid(from);
     fly(el("div",{className:"float "+(x>0?"up":"down"),textContent:sign(x)}),
-      [{transform:at(ax,ay,"scale(.4)"),opacity:0},{transform:at(ax,ay+(x>0?-30:10),"scale(1.25)"),opacity:1,offset:.25},{transform:at(ax,ay+(x>0?-70:48),"scale(1)"),opacity:0}],{duration:1700,delay:x>0?350:0,easing:"ease-out"});
+      [{transform:at(ax,ay,"scale(.4)"),opacity:0},{transform:at(ax,ay+(x>0||skin==="n"?-30:10),"scale(1.25)"),opacity:1,offset:.25},{transform:at(ax,ay+(x>0||skin==="n"?-70:48),"scale(1)"),opacity:0}],{duration:1700,delay:x>0?350:0,easing:"ease-out"});
     if(x<0){
       from.animate([{translate:"0"},{translate:"-6px"},{translate:"6px"},{translate:"-3px"},{translate:"0"}],{duration:350});
       if(win){const [bx,by]=mid(win);for(let k=0;k<6;k++)fly(el("div",{className:"coin"}),
@@ -2261,7 +2414,7 @@ function wash(){
     fly(el("div",{className:"mj"}),[{transform:at(x,y),opacity:0},{transform:at(x+Math.cos(a)*r,y+Math.sin(a)*r,`rotate(${k*70}deg)`),opacity:1,offset:.35},{transform:at(x+Math.cos(a+2.5)*r*.7,y+Math.sin(a+2.5)*r*.7,`rotate(${k*150}deg)`),opacity:1,offset:.7},{transform:at(x,y,"rotate(720deg)"),opacity:0}],{duration:1200,easing:"ease-in-out"})}
 }
 function settle(){
-  const h=pending;if(!h)return;pending=null;clearTimeout(fxTimer);$("fx").className="";
+  const h=pending;if(!h)return;pending=null;clearTimeout(fxTimer);{const f=$("fx");if(still)f.className="";else{f.classList.add("bye");setTimeout(()=>{if(f.classList.contains("bye"))f.className=""},220)}}
   if(!h.skip){const t=totals();for(const [p,x] of h.d)shown[p]=t[p]-x}
   render();play(h);if(!h.skip)boardPlay(h);setTimeout(()=>dealerShow(h.pd),still?0:1200);
 }
@@ -2271,13 +2424,16 @@ function celebrate(h){
   if(!touring){const hs=[...S.hands], i=hs.indexOf(h), past=history();if(i>=0)setTimeout(()=>achCheck([...past,{names:S.players,hands:hs.slice(0,i),live:true}],[...past,{names:S.players,hands:hs.slice(0,i+1),live:true}]),h.t>=8?4200:2600)}
   pending=h;sound(h.t>=8?"big":h.z!=null?"zimo":"hu");
     const fx=$("fx"), big=h.t>=8;
-  fx.replaceChildren(el("div",{className:"tile"},el("b",{textContent:h.t}),el("span",{textContent:"台"})),
+  const face0=seatEl(h.w)?.querySelector(".av")?.getBoundingClientRect();
+  fx.replaceChildren(el("div",{className:"band"},el("i",{className:"gl",textContent:h.z!=null?"自摸":"胡"}),av(h.w),el("span",{},el("b",{textContent:S.players[h.w]}),el("small",{textContent:h.z!=null?"三家一起付":h.l!=null?S.players[h.l]+" 放槍":""})),el("strong",{},String(h.t),el("em",{textContent:"台"}))),
+    el("div",{className:"tile"},el("b",{textContent:h.t}),el("span",{textContent:"台"})),
     el("h3",{textContent:S.players[h.w]+(h.z!=null?" 自摸！":" 胡了！")}),
     el("div",{className:"tags"},...(h.skip?["不記錄・練習局"]:[]).concat(h.r||[]).map(x=>el("span",{textContent:x}))));
   fx.className="show"+(big?" big":"");
+  const mine0=fx.querySelector(".band .av");if(face0&&mine0?.offsetParent!==null&&!still){const t=mine0.getBoundingClientRect();if(t.width)mine0.animate([{transform:`translate(${face0.left+face0.width/2-t.left-t.width/2}px,${face0.top+face0.height/2-t.top-t.height/2}px) scale(${face0.width/t.width})`},{transform:"none"}],{duration:460,easing:"cubic-bezier(.3,.9,.3,1)"})}
   if(big&&!still)for(let k=0;k<50;k++){const x=Math.random()*innerWidth;
     fly(el("div",{className:"confetti",style:`background:${tone(k)}`}),[{transform:at(x,-20)},{transform:at(x+Math.random()*120-60,innerHeight+30,`rotate(${Math.random()*900}deg)`)}],{duration:1600+Math.random()*1400,delay:Math.random()*600})}
-  fxTimer=setTimeout(settle,big?2800:1150);
+  fxTimer=setTimeout(settle,big?2800:1500);
 }
 $("fx").onclick=settle;
 
@@ -2357,7 +2513,7 @@ function setup(){
     if(room&&!/^\d{4}$/.test(room.code)){more=true;err="密碼要 4 個數字。";return draw()}
     if(room&&!room.name.trim()){more=true;err="房間要有名字。";return draw()}
     const changed=room&&(room.name!==cur.name||room.code!==cur.code||room.mode!==cur.mode);
-    remember();closeSheet();tab="table";fn();if(changed)setAccess({...room,name:room.name.trim()});
+    const seatsAt=facesIn(dlg,".pickseats img[data-n]");remember();closeSheet();ghost?.querySelectorAll(".pickseats img").forEach(x=>x.style.opacity=0);tab="table";lastSeats=null;fn();travel(seatsAt);if(changed)setAccess({...room,name:room.name.trim()});
   }
   const start=()=>finish(()=>commit(()=>{delete S.draw;delete S.pend;if(S.dealer!==d.dealer||S.seats.join()!==d.seats.join())S.streak=0;Object.assign(S,payload(),{seats:[...d.seats],dealer:d.dealer,setup:true,undo:[]})}));
   const wind4=()=>finish(()=>{const order=[0,1,2,3].sort(()=>Math.random()-.5), players=seated();
@@ -2374,6 +2530,7 @@ function setup(){
     return el("div",{className:"morebox"},...out);
   }
   function draw(){
+    const same=dlg.open&&dlg.querySelector(".pickseats"), was=same?facesIn(dlg,".pickseats img[data-n]"):{};
     const input=el("input",{placeholder:"新朋友的名字",maxLength:12});
     const add=()=>{keepFocus=!!input.value;join(input.value);draw()};
     input.onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing)add()};
@@ -2381,13 +2538,13 @@ function setup(){
     const table=el("div",{className:"check pickseats"},...d.seats.map((p,i)=>{
       const n=p==null?null:d.players[p];
       const b=el("button",{className:"seat"+(n==null?" free":"")+(i===d.dealer?" dealer":"")+(i===sel?" picked":""),onclick:()=>tapSeat(i)},
-        n==null?el("span",{className:"plus",textContent:"＋"}):el("img",{className:"av",src:avOf(n),alt:""}),el("b",{textContent:n??"空位"}),el("small",{textContent:WIND[(i-d.dealer+4)%4]+(i===d.dealer?"・莊":"")}));
+        n==null?el("span",{className:"plus",textContent:"＋"}):el("img",{className:"av",src:avOf(n),alt:"",decoding:"sync",dataset:{n}}),el("b",{textContent:n??"空位"}),el("small",{textContent:WIND[(i-d.dealer+4)%4]+(i===d.dealer?"・莊":"")}));
       b.style.gridArea=AREA[i];return b}));
     const p=sel==null?null:d.seats[sel];
     const acts=p==null?el("p",{className:"seattip",textContent:sel!=null?"點下面的人，坐到這個位置":seated().length<4?"點朋友就入座":"點兩個座位可以互換"}):
       el("div",{className:"seatacts"},btn("讓他起莊","",()=>{d.dealer=sel;sel=null;draw()}),btn("換頭像","",()=>avatarPicker(d.avs[d.players[p]],v=>{d.avs[d.players[p]]=v;sel=null;draw()},draw)),btn("下場","",()=>{drop(p);sel=null;draw()}));
     const pool=el("div",{className:"pool"},...all.map(n=>{const q=d.players.indexOf(n),on=q>=0&&!d.off.includes(q),sat=on&&d.seats.includes(q);
-      return el("button",{className:(on?"on":"")+(on&&!sat?" rest":""),ariaPressed:on,onclick:()=>tapName(n)},el("img",{className:"av",src:avOf(n),alt:""}),el("span",{textContent:n}),on&&!sat?el("small",{textContent:"休息"}):null)}));
+      return el("button",{className:(on?"on":"")+(on&&!sat?" rest":""),ariaPressed:on,onclick:()=>tapName(n)},el("img",{className:"av",src:avOf(n),alt:"",decoding:"sync",dataset:{n}}),el("span",{textContent:n}),on&&!sat?el("small",{textContent:"休息"}):null)}));
     const again=!seated().length&&last.four?.length===4?btn("跟上次一樣的 4 個人","wide",()=>{last.four.forEach(join);draw()}):null;
     const n=seated().length;
     sheet({title:S.setup?"玩家和座位":"開桌",body:[table,acts,again,pool,el("div",{className:"inline"},input,btn("加入","",add)),
@@ -2396,6 +2553,10 @@ function setup(){
       err?el("p",{className:"err",textContent:err}):null,more?moreBox():null].filter(Boolean),
       foot:[btn(n<4?`還差 ${4-n} 人`:"開打","gold wide",start,{disabled:n<4}),btn("改用系統抓風","link",wind4,{disabled:n<4})]});
     err="";
+    // 入座：頭像從名單走到位子上；下場：走回名單；互換：兩個人交換位置
+    if(same&&!still){const pool=facesIn(dlg,".pool img[data-n]");let k=0;
+      for(const x of dlg.querySelectorAll(".pickseats img[data-n]")){const n=x.dataset.n;if(was[n])glide(x,was[n]);else if(glide(x,pool[n],k*70)){x.nextSibling.animate([{opacity:0},{opacity:1}],{duration:200,delay:260+k*70,fill:"backwards"});k++}}
+      const now=facesIn(dlg,".pickseats img[data-n]");for(const x of dlg.querySelectorAll(".pool img[data-n]"))if(was[x.dataset.n]&&!(x.dataset.n in now))glide(x,was[x.dataset.n])}
   }
   draw();
 }
@@ -2455,7 +2616,8 @@ async function loadCode(){
 }
 const saveRoom=(r,patch)=>{const {id,code,...data}={...r,...patch};return db.doc("rooms/"+id).set(data)};
 function enterRoom(r){
-  cur=r;waitingFor=null;S=fresh();ready=false;loaded=false;tab="table";lastSeats=null;lastStreak=0;
+  const lob=facesIn($("view"),".lseat img[data-n]");if(Object.keys(lob).length)carry={t:Date.now(),r:lob};
+  cur=r;waitingFor=null;S=fresh();ready=false;loaded=false;tab="table";lastSeats=null;lastStreak=0;lastDealer=null;
   for(const k in shown)delete shown[k];
   try{localStorage.setItem("mjRoom",JSON.stringify({id:r.id,day:dayKey()}))}catch(e){}
   closeSheet();watch();render();scrollTo({top:0});
@@ -2507,6 +2669,7 @@ function lobby(v){
       monthRank(),
       btn("歷史戰績","wide lbtn",openHistory),
       window.__fb&&!onHome()?btn("裝到手機或電腦","link homelink",homeSheet):null]));
+  lobbyDone();
 }
 async function createRoom(){
   const last=lastSet();
@@ -2933,7 +3096,7 @@ let sizing;addEventListener("resize",()=>{clearTimeout(sizing);sizing=setTimeout
 
 /* ---------- 外觀 ---------- */
 const THEMES={
-  n:["麻將牌",{felt:"#227469",felttext:"#fbf5e6",feltmute:"#bfddd2",tile:"#fdf9ef",tileink:"#26302c",edge:"#d9cdb0",under:"#e0a93a",hot:"#fff0c4",accent:"#d8452f",onaccent:"#fffaf0"}],
+  n:["麻將牌",{felt:"#0f5446",felttext:"#f4f7f2",feltmute:"#a9cbbf",tile:"#f8f9f5",tileink:"#17211d",edge:"#cfd6cd",under:"#cfd6cd",hot:"#ffffff",accent:"#c92f24",onaccent:"#ffffff"}],
   c:["麻將牌・原版",{felt:"#2f8f83",felttext:"#fffaf0",feltmute:"#d9f1ea",tile:"#fffaf0",tileink:"#2b2320",edge:"#2b2320",under:"#e7b53c",hot:"#ffe9a8",accent:"#d8452f",onaccent:"#fffaf0"}],
   b:["記分表",{felt:"#f4f0e6",felttext:"#1c1b19",feltmute:"#77716a",tile:"#fffdf7",tileink:"#1c1b19",edge:"#1c1b19",under:"#c9c2b3",hot:"#f1e7c9",accent:"#1c1b19",onaccent:"#f4f0e6"}],
   a:["實體牌桌",{felt:"#14201c",felttext:"#f5ecd4",feltmute:"#b9c8b9",tile:"#fbf5e6",tileink:"#22261f",edge:"#22261f",under:"#2f6b4f",hot:"#ffe39a",accent:"#e2b64e",onaccent:"#1d1a10"}],
@@ -2956,6 +3119,7 @@ function skinPreview(k,c){
   if(k==="b")return el("div",{className:"pv pvb"},el("div",{className:"pvh"},el("b",{textContent:"連 1"}),el("span",{textContent:"小明 做莊"})),
     ...PVS.map(([w,n,v])=>el("div",{className:"pvr"},el("em",{textContent:w}),el("span",{textContent:n}),el("b",{className:v[0]==="-"?"neg":"",textContent:v}))),
     el("u",{textContent:"胡 牌 了"}));
+  if(k==="n")return el("div",{className:"pv pvn"},...[["1/2","柴犬","-140"],["2/1","青蛙","-40"],["2/3","兔子","+60"],["3/2","熊貓","+120"]].map(([g,x,v])=>el("span",{style:`grid-area:${g}`},el("img",{className:"av",src:"data:image/svg+xml,"+encodeURIComponent(flatAv(AV[x])),alt:""}),el("b",{className:v[0]==="-"?"neg":"",textContent:v}))),el("s"),el("u",{textContent:"胡牌了"}));
   const tile=(area,[w,,v],hot)=>el("i",{style:`grid-area:${area};background:${hot?c.hot:c.tile};color:${c.tileink};border-color:${c.edge};box-shadow:0 3px 0 ${k==="e"?c.edge:c.under}`},el("em",{textContent:w}),el("b",{textContent:v}));
   return el("div",{className:"pv pv-"+k,style:`background-color:${c.felt};color:${c.felttext}`},
     el("div",{className:"pvt"},tile("1/2",PVS[2]),tile("2/1",PVS[3]),tile("2/3",PVS[1]),tile("3/2",PVS[0],1),el("s",{textContent:"連1"})),
