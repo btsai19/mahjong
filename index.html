@@ -564,14 +564,51 @@ body .steps li{display:list-item;background:none;border:0;margin:0 0 6px;padding
 .devs button{border:0;border-radius:99px;padding:8px 13px;background:#fffefa;color:#2a2320;font-weight:700}
 .devs button.on{background:#ffd978}
 .guide>.wide{width:100%;margin-bottom:12px}
-.guide ol{list-style:none;margin:0;padding:0;text-align:left}
-.guide li{display:flex;gap:12px;align-items:center;background:#fffefa;color:#2a2320;border-radius:16px;padding:12px;margin-bottom:8px;animation:obIn .35s ease both}
-.guide li i{width:44px;height:44px;border-radius:12px;background:#2f8f83;display:grid;place-items:center;flex:none;font-style:normal}
-.guide li i svg{width:26px;height:26px;fill:none;stroke:#fffefa;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.guide li i b{background:#fffefa;color:#c2453a;border-radius:6px;padding:2px 5px;font:900 20px var(--serif)}
-.guide small{display:block;opacity:.65}
-@media (min-width:760px){#onb .obody:has(.pick),#onb .obody:has(.pick)~.ofoot{max-width:680px}.pstage .pv{height:330px}}
-@media (prefers-reduced-motion:reduce){.pv.live *,.pbox,.guide li{animation:none!important}}
+.outlink{display:block;box-sizing:border-box;text-align:center;text-decoration:none}
+.iplay{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+.idev{position:relative;overflow:hidden;background:#17211d;border-radius:30px;padding:7px;color:#17211d;flex:none}
+.idev.phone{width:184px;height:272px}.idev.pad{width:300px;height:216px;border-radius:20px}.idev.desk{width:310px;height:204px;border-radius:14px}
+.iscr{position:relative;width:100%;height:100%;overflow:hidden;border-radius:24px;background:#0f5446;font-size:11px;line-height:1.3;text-align:left}.pad .iscr,.desk .iscr{border-radius:12px}
+.iscr :is(p,small,h6){margin:0!important;color:inherit;font-size:inherit!important}.iscr i{font-style:normal}.iscr svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+.ipg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:5px;background:#0f5446}.phone .ipg{padding-bottom:40px}.ipg b{width:28px;height:37px;border-radius:5px;background:#f8f9f5;box-shadow:0 3px 0 #c4ccc3;display:grid;place-items:center;font:900 17px var(--serif)}.ipg b:nth-child(2){color:#c92f24}
+.ibar{position:absolute;left:0;right:0;z-index:1;display:flex;align-items:center;gap:6px;padding:8px}.ibar.bot{bottom:0}.ibar.top{top:0;background:#eef1ec}
+.ibar>i{flex:none;min-width:30px;height:30px;border-radius:50%;background:#fff;display:grid;place-items:center;font-weight:700;font-size:14px}.ibar u{flex:1;min-width:0;height:30px;border-radius:15px;background:#fff;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:6px;font-size:10px;color:#56615b;white-space:nowrap}.ibar u i{display:grid;place-items:center;width:24px;height:24px;border-radius:6px;color:#17211d}
+.ibar.old{justify-content:space-between;background:#eef1ec;padding:6px 10px}.ibar.old{gap:0}.ibar.old>i{background:none;min-width:28px}
+.iscr [data-tap]{transition:background-color .15s,scale .15s}.iscr .pressed{background:#cfe3d9!important;scale:.94}.iscr b.pressed{background:#8d1c14!important}.iadd b.pressed{background:none!important}
+.ipop{position:absolute;z-index:2;width:128px;border-radius:14px;background:#fff;overflow:hidden;box-shadow:0 8px 24px #04241d66;animation:ipop .28s cubic-bezier(.2,.8,.2,1)}@keyframes ipop{from{opacity:0;transform:scale(.5)}}
+.ipop.br{right:8px;bottom:44px;transform-origin:100% 100%}.ipop.tr{right:8px;top:42px;transform-origin:100% 0}.ipop.mb{left:48px;top:22px;border-radius:8px;transform-origin:0 0}
+.iscr .ipop p,.iscr .isheet p{display:flex;justify-content:space-between;align-items:center;padding:8px 11px;border-bottom:1px solid #e9ede7;font-weight:600}
+.isheet{position:absolute;left:0;right:0;bottom:0;height:62%;z-index:2;border-radius:16px 16px 0 0;background:#fff;overflow:hidden;animation:iup .36s cubic-bezier(.2,.8,.2,1)}@keyframes iup{from{transform:translateY(100%)}}
+.pad .isheet{left:auto;right:8px;top:42px;bottom:auto;width:150px;height:130px;border-radius:14px;animation:ipop .28s}
+.iroll{transition:transform .6s cubic-bezier(.3,0,.2,1);padding-top:6px}
+.iadd{position:absolute;inset:16% 0 0;z-index:2;border-radius:16px 16px 0 0;background:#f2f4f0;padding:10px;animation:iup .36s cubic-bezier(.2,.8,.2,1)}.pad .iadd{inset:46px 60px auto;border-radius:14px}
+.iadd h6{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;color:#56615b;font-size:11px}.iadd h6 b{color:#fff;background:#14744f;border-radius:12px;padding:5px 11px}.iscr .iadd h6 b.pressed{background:#0b4338!important}
+.iadd>div,.iask>div{display:flex;align-items:center;gap:8px;background:#fff;border-radius:10px;padding:8px;font-weight:700}.iadd img,.iask img{width:34px;height:34px;border-radius:8px}.iscr .iadd small,.iscr .iask small{display:block;opacity:1;color:#68736d;font-size:9px!important;font-weight:500}
+.iadd .isw{justify-content:space-between;margin-top:7px;font-weight:600}.isw em{width:28px;height:17px;border-radius:9px;background:radial-gradient(circle at 19.5px 50%,#fff 6.5px,#0000 7px) #14744f}
+.iask{position:absolute;left:50%;top:50%;z-index:2;width:170px;max-width:90%;translate:-50% -50%;background:#fff;border-radius:14px;padding:8px;text-align:right;box-shadow:0 0 0 400px #04241d80;animation:ipop .28s}.iask>div{text-align:left}.iask>b{display:inline-block;margin-top:4px;background:#c92f24;color:#fff;border-radius:9px;padding:6px 14px}
+.imenu{position:absolute;left:0;right:0;top:0;z-index:1;display:flex;gap:4px;background:#eef1ec;padding:2px 8px;font-size:10px;align-items:center}.imenu>*{padding:2px 6px;border-radius:4px}
+.ihome{position:absolute;inset:0;display:grid;grid-template-columns:repeat(4,1fr);align-content:start;gap:14px 10px;padding:22px 14px;background:linear-gradient(160deg,#2c5d78,#17364a)}.ihome>i{aspect-ratio:1;border-radius:9px;background:#ffffff2b}.ihome span{color:#fff;text-align:center;border-radius:9px;animation:iland .5s .15s cubic-bezier(.2,1.3,.4,1) both}@keyframes iland{from{opacity:0;transform:scale(1.9)}}
+.ihome img{display:block;width:100%;border-radius:9px}.iscr .ihome small{display:block;opacity:1;font-size:8px!important;white-space:nowrap;margin:3px -6px 0!important}.iscr .ihome .pressed{background:none!important}
+.pad .ihome,.desk .ihome{grid-template-columns:repeat(8,1fr)}.desk .ihome{align-content:end;padding:14px 40px 12px;grid-template-columns:repeat(5,1fr);gap:12px}
+.iopen{position:absolute;inset:0;clip-path:circle(0 at 50% 60%);transition:clip-path .5s cubic-bezier(.4,0,.2,1)}.iscr.done .iopen{clip-path:circle(150% at 50% 60%)}
+/* 手指：半透明的圓點，按下去會縮一下、散開一圈 */
+.tapd{position:absolute;left:0;top:0;width:0;height:0;z-index:4;pointer-events:none;transform:translate(150px,300px);transition:transform .6s cubic-bezier(.4,0,.2,1)}
+.tapd::before,.tapd::after{content:"";position:absolute;left:-15px;top:-15px;width:30px;height:30px;border-radius:50%}
+.tapd::before{background:#ffc94dd9;border:2px solid #fff;box-sizing:border-box;box-shadow:0 3px 10px #0007;transition:scale .16s}.tapd::after{border:3px solid #ffc94d;box-sizing:border-box;opacity:0}
+.tapd.hit::before{scale:.68}.tapd.hit::after{animation:tapring .5s ease-out}@keyframes tapring{from{opacity:1;scale:.7}to{opacity:0;scale:2.3}}
+.idots{display:flex;gap:7px;justify-content:center}body .idots button{min-height:0;width:28px;height:28px;padding:0;margin:0;border:0;border-radius:50%;background:var(--soft);color:var(--mute);font:700 .85rem/1 var(--num);box-shadow:none}body .idots button.was{color:var(--green)}body .idots button.cur{background:var(--green);color:#fff}
+.iside{width:100%}.icap{min-height:66px}body .guide .devs{flex-wrap:nowrap;gap:4px}body .guide .devs button{padding:7px 9px;margin:0;font-size:.8rem;min-height:0}.icap b{display:block;font-size:1.12rem}.guide .icap small{display:block;font-size:.86rem;opacity:.75;line-height:1.4;color:inherit}
+.inav{display:flex;gap:14px;justify-content:center;align-items:center;margin-bottom:8px}body .inav>button{width:44px;height:44px;min-height:0;padding:0 0 4px;margin:0;border:0;border-radius:50%;background:var(--soft);color:var(--ink);font-size:1.6rem;line-height:1;box-shadow:none}body .inav>button:disabled{opacity:.3}
+#onb .idots button:not(.cur),#onb .inav>button{background:#ffffff1f;color:inherit}#onb .idots button.cur{background:#ffc94d;color:#17211d}
+.iscr.done+.tapd{opacity:0}
+@media (max-height:740px){.idev.phone{width:158px;height:206px}.ibar.bot u{font-size:8px}.icap{min-height:60px}#onb .obody:has(.iplay){padding-top:0}#onb .obody:has(.iplay)>h2{font-size:22px;margin:0}#onb .obody:has(.iplay)>p{margin:2px 0 8px}.iplay{gap:8px}}
+/* 牌桌教學 */
+#tour .tapd{position:fixed;transition:transform .5s cubic-bezier(.4,0,.2,1)}#tour .tapd.off{opacity:0}#tour .tapd.loop::before{animation:tapin 1.5s ease-in-out infinite}#tour .tapd.loop::after{animation:tapout 1.5s ease-out infinite}
+@keyframes tapin{0%,30%,75%,100%{scale:1}45%{scale:.68}}@keyframes tapout{0%,44%{opacity:0;scale:.7}46%{opacity:1;scale:.7}85%,100%{opacity:0;scale:2.4}}
+#tour .hole{border-radius:18px;box-shadow:0 0 0 3px #ffc94d,0 0 0 200vmax #04241db8;transition:all .42s cubic-bezier(.4,0,.2,1)}
+.tip{transition:none!important;overflow:hidden;padding-top:18px}.tbar{position:absolute;left:0;right:0;top:0;height:4px;background:#e2e6e0}.tbar i{display:block;height:100%;background:#14744f;border-radius:0 4px 4px 0}
+body .tip .soft{border:0;border-radius:12px;background:#ebeee9;color:#17211d;padding:10px 18px;box-shadow:none}body.touring #note{display:none!important}
+@media (prefers-reduced-motion:reduce){.pv.live *,.pbox,.guide *,#tour *{animation:none!important;transition:none!important}}
 #gear{display:none}
 body.lobby #gear{display:inline-block;position:absolute;right:88px;top:0;height:34px;border:1px solid currentColor;border-radius:99px;background:none;color:inherit;padding:0 12px;font-weight:700;opacity:.85}
 .lmain,.lside{display:contents}
@@ -1142,6 +1179,7 @@ function deltas(win,lose,tai){
 const snap=()=>({seats:[...S.seats],dealer:S.dealer,streak:S.streak,passes:S.passes,n:S.hands.length});
 function commit(change){
   if(!ready)return;
+  if(touring){change();render();return} // 教學裡的假牌局不存檔
   const before=JSON.stringify(S);
   change();S.undo=S.undo.slice(-30);save(before);try{if(isHost())localStorage.setItem("mjRules",JSON.stringify({rules:S.rules,dz:S.dz,lz:S.lz,base:S.base,per:S.per,goal:S.goal}))}catch(e){}render();
 }
@@ -1261,24 +1299,74 @@ let installEvt=null;
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEvt=e});
 const DEVS={ios:"iPhone",ipad:"iPad",and:"Android",mac:"Mac",win:"Windows"};
 function myDev(){const u=navigator.userAgent;return /iPhone|iPod/.test(u)?"ios":/iPad/.test(u)||/Mac/.test(u)&&navigator.maxTouchPoints>1?"ipad":/Android/.test(u)?"and":/Mac/.test(u)?"mac":"win"}
-const SHARE='<svg viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4M7 11H5v10h14V11h-2"/></svg>';
-const DOTS='<svg viewBox="0 0 24 24"><path d="M12 5h.01M12 12h.01M12 19h.01"/></svg>';
-const PLUS='<svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM12 8v8M8 12h8"/></svg>';
-const INST='<svg viewBox="0 0 24 24"><path d="M3 4h18v12H3zM8 20h8M12 7v6M9 10l3 3 3-3"/></svg>';
-const APP='<b>中</b>';
-const HOWTO={
-  ios:[["用 Safari 打開這個網址","如果是從 LINE 點開的，先選「用 Safari 開啟」。",APP],["按「分享」","在畫面下面；沒看到就先按網址旁的選單。",SHARE],["選「加入主畫面」","往下滑找；沒有的話滑到最底按「編輯動作」，把它加進來。",PLUS]],
-  ipad:[["用 Safari 打開這個網址","",APP],["按右上角的「分享」","",SHARE],["選「加入主畫面」","再按「加入」。",PLUS]],
-  and:[["用 Chrome 打開這個網址","",APP],["按右上角的 ⋮","",DOTS],["選「加到主畫面」","有些手機寫「安裝應用程式」。",PLUS]],
-  mac:[["Safari：上方選單「檔案」","需要 macOS Sonoma 以上。",APP],["選「加入 Dock」","之後從 Dock 點開。",PLUS],["用 Chrome 的話","按網址列右邊的安裝圖示。",INST]],
-  win:[["用 Chrome 或 Edge 打開這個網址","",APP],["Chrome：按網址列右邊的安裝圖示","沒看到就按 ⋮ →「投放、儲存及分享」→「安裝頁面為應用程式」。",INST],["Edge：按 ⋯ →「應用程式」","再選「將此網站安裝為應用程式」。",DOTS]]};
+// 安裝教學：一台小手機（或電腦）自己演一次，手指會移過去按。每一步＝[標題, 補充, 畫面]，畫面裡 data-tap 是要按的地方
+const SVG=d=>`<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`;
+const SHARE=SVG("M12 3v12M8 7l4-4 4 4M7 11H5v10h14V11h-2"), PLUS=SVG("M4 4h16v16H4zM12 8v8M8 12h8"), INST=SVG("M3 4h18v12H3zM8 20h8M12 7v6M9 10l3 3 3-3");
+const HOWTO=(()=>{
+  const url="btsai19.github.io", pg='<div class="ipg"><b>開</b><b>一</b><b>桌</b></div>', T="data-tap", ico='<img src="icon-192.png" alt="">';
+  const line=(t,ic="",tap)=>`<p ${tap?T:""}>${t}${ic}</p>`;
+  const bar=(k,l,r,tap)=>`<div class="ibar ${k}">${l}<u>${url}</u><i ${tap?T:""}>${r}</i></div>`;
+  const list=tap=>`<div class="isheet"><div class="iroll">${line("拷貝")+line("加入閱讀列表")+line("加入書籤")+line("在網頁中尋找")+line("加入主畫面",PLUS,1)+line("列印")}</div></div>`;
+  const add=(yes,sw)=>`<div class="iadd"><h6><span>取消</span><b ${T}>${yes}</b></h6><div>${ico}<span>開一桌<small>${url}</small></span></div>${sw?'<div class="isw"><span>打開為網頁 App</span><em></em></div>':""}</div>`;
+  const home=n=>`<div class="ihome">${"<i></i>".repeat(n)}<span ${T}>${ico}<small>開一桌</small></span></div><div class="iopen">${pg}</div>`;
+  const last=(where,n)=>[`以後從${where}打開`,"點「開一桌」的圖示就進來了，跟 App 一樣。",home(n)];
+  const more=bar("bot","<i>‹</i>","⋯",1), dots=bar("top","",'⋮',1), pad=bar("top","<i>‹</i>",SHARE,1), off=x=>x.replace(T,"");
+  const mac=(tap,menu)=>`<div class="imenu"><b>Safari</b><span ${tap?T:""}>檔案</span><span>編輯</span><span>顯示方式</span></div>${pg}${menu||""}`;
+  const win=tap=>`<div class="ibar top"><i>‹</i><u>${url}<i ${tap?T:""}>${INST}</i></u><i>⋮</i></div>${pg}`;
+  return {
+    ios:[["按右下角的 ⋯","沒看到 ⋯？直接按「分享」（方框加箭頭），跳到第 3 步。",pg+more],
+      ["選「分享」","",pg+off(more)+`<div class="ipop br">${line("分享",SHARE,1)+line("加入書籤")+line("新增分頁")}</div>`],
+      ["往下滑，選「加入主畫面」","沒看到就按「更多」展開，或滑到最底按「編輯動作」加進來。",pg+list()],
+      ["按右上角的「加入」","「打開為網頁 App」保持開著。",pg+add("加入",1)],last("主畫面",9)],
+    ios18:[["按下面中間的「分享」","就是方框加箭頭那顆。沒看到就先點一下畫面下面。",pg+`<div class="ibar bot old"><i>‹</i><i>›</i><i ${T}>${SHARE}</i><i>▤</i><i>❐</i></div>`],
+      ["往下滑，選「加入主畫面」","沒看到就按「更多」展開，或滑到最底按「編輯動作」加進來。",pg+list()],["按右上角的「加入」","",pg+add("加入")],last("主畫面",9)],
+    ipad:[["按右上角的「分享」","就是方框加箭頭那顆。",pad+pg],["選「加入主畫面」","往下滑一點就會看到。",off(pad)+pg+list()],["按「加入」","",off(pad)+pg+add("加入",1)],last("主畫面",9)],
+    and:[["按右上角的 ⋮","要用 Chrome 打開這一頁。",dots+pg],["選「新增至主畫面」","有些手機寫「安裝應用程式」。",off(dots)+pg+`<div class="ipop tr">${line("新分頁")+line("書籤")+line("新增至主畫面","",1)+line("設定")}</div>`],
+      ["按「安裝」","",off(dots)+pg+`<div class="iask"><div>${ico}<span>開一桌<small>${url}</small></span></div><b ${T}>安裝</b></div>`],last("主畫面",9)],
+    mac:[["Safari：按上面選單的「檔案」","用 Chrome 的話，按網址列右邊的安裝圖示就好。",mac(1)],["選「加入 Dock」","需要 macOS Sonoma 以上。",mac(0,`<div class="ipop mb">${line("新增視窗")+line("新增標籤頁")+line("加入 Dock…","",1)}</div>`)],
+      ["按「加入」","",mac(0,`<div class="iask"><div>${ico}<span>開一桌<small>${url}</small></span></div><b ${T}>加入</b></div>`)],last(" Dock ",4)],
+    win:[["按網址列右邊的安裝圖示","沒看到的話：Chrome 按 ⋮，Edge 按 ⋯ →「應用程式」。",win(1)],["按「安裝」","",win(0)+`<div class="iask"><div>${ico}<span>開一桌<small>${url}</small></span></div><b ${T}>安裝</b></div>`],last("桌面或工作列",4)]};
+})();
 let devPick=null;
+// iPhone 的 Safari 26 把分享收進 ⋯，舊版還在下面中間
+const howKey=d=>d==="ios"&&myDev()==="ios"&&+(navigator.userAgent.match(/Version\/(\d+)/)?.[1]||99)<26?"ios18":d;
+function demoPlayer(k){
+  const steps=HOWTO[k], kind=k.startsWith("ios")||k==="and"?"phone":k==="ipad"?"pad":"desk";
+  const scr=el("div",{className:"iscr"}), dot=el("i",{className:"tapd"}), cap=el("div",{className:"icap",ariaLive:"polite"}), nums=el("div",{className:"idots"});
+  let n=0, auto=!still, timers=[];
+  const later=(ms,f)=>timers.push(setTimeout(()=>{if(root.isConnected)f()},ms));
+  const spot=()=>{const t=scr.querySelector("[data-tap]");if(!t)return;const a=t.getBoundingClientRect(),b=scr.parentNode.getBoundingClientRect();dot.style.transform=`translate(${a.left-b.left+(a.width>60?a.width*.72:a.width-7)}px,${a.top-b.top+a.height-(a.width>60?a.height/2:5)}px)`;return t};
+  // 移過去、按下去、看結果；自己按過上一步／下一步之後就停在那一步重播
+  function act(){
+    const roll=scr.querySelector(".iroll");dot.classList.remove("hit");scr.classList.remove("done");scr.querySelector(".pressed")?.classList.remove("pressed");
+    if(roll){roll.style.transform="";if(still)roll.style.transform="translateY(-62px)";else later(650,()=>roll.style.transform="translateY(-62px)")}
+    if(still)return void later(60,spot);
+    later(roll?1350:600,spot);
+    later(roll?2100:1350,()=>{dot.classList.add("hit");scr.querySelector("[data-tap]")?.classList.add("pressed")});
+    later(roll?2450:1700,()=>{if(n===steps.length-1)scr.classList.add("done")});
+    later(roll?4300:3700,()=>auto?show((n+1)%steps.length):act());
+  }
+  function show(x){
+    timers.forEach(clearTimeout);timers=[];n=x;const [t,sub,html]=steps[n];
+    scr.className="iscr";scr.innerHTML=html;
+    cap.replaceChildren(el("b",{textContent:t}),el("small",{textContent:sub}));
+    if(!still)cap.animate([{opacity:0,transform:"translateX(14px)"},{opacity:1,transform:"none"}],{duration:260,easing:"ease-out"});
+    nums.replaceChildren(...steps.map((_,i)=>el("button",{type:"button",className:i===n?"cur":i<n?"was":"",textContent:i+1,ariaLabel:`第 ${i+1} 步`,onclick:()=>{auto=false;show(i)}})));
+    prev.disabled=!n;act();
+  }
+  const prev=Object.assign(btn("‹","",()=>{auto=false;show(n-1)}),{ariaLabel:"上一步"}), next=Object.assign(btn("›","",()=>{auto=false;show((n+1)%steps.length)}),{ariaLabel:"下一步"});
+  const root=el("div",{className:"iplay"},el("div",{className:"idev "+kind,ariaHidden:"true"},scr,dot),el("div",{className:"iside"},el("div",{className:"inav"},prev,nums,next),cap));
+  show(0);
+  return root;
+}
+addEventListener("appinstalled",()=>flash("裝好了，從主畫面的圖示打開"));
 function installGuide(redraw){
   const d=devPick||myDev();
   return el("div",{className:"guide"},
+    / Line\//.test(navigator.userAgent)?el("a",{className:"gold wide outlink",href:location.pathname+"?openExternalBrowser=1"+(window.__group?"&g="+window.__group.code:""),textContent:"現在在 LINE 裡面，先換到瀏覽器打開"}):"",
     el("div",{className:"devs"},...Object.entries(DEVS).map(([k,n])=>btn(n,k===d?"on":"",()=>{devPick=k;redraw()}))),
     installEvt&&d===myDev()?btn("一鍵安裝","gold wide",async()=>{const e=installEvt;installEvt=null;e.prompt();try{await e.userChoice}catch(x){}redraw()}):"",
-    el("ol",{},...HOWTO[d].map(([t,sub2,ic],i)=>el("li",{style:`animation-delay:${i*.18}s`},el("i",{innerHTML:ic}),el("span",{},el("b",{textContent:t}),sub2?el("small",{textContent:sub2}):"")))));
+    demoPlayer(howKey(d)));
 }
 const AGAIN=()=>`第一次從圖示打開時，可能要重新輸入圈代碼${window.__group?"「"+window.__group.code+"」":""}、圈密碼和名字。填一樣的名字、按「是我」，戰績就接得回來。`;
 function homeSheet(){
@@ -1388,7 +1476,7 @@ function render(){
   document.body.classList.toggle("board",board);applySkin();$("stkbtn").hidden=$("invbtn").hidden=true;
   if(board&&!touring)return renderBoard(t,v);
   if(roomMode()&&!cur&&!touring)return lobby(v);
-  document.body.dataset.tab=S.setup&&!(roomMode()&&!cur)?tab:"setup";
+  document.body.dataset.tab=S.setup&&(touring||!(roomMode()&&!cur))?tab:"setup";
   const [wd4,...goalTxt]=roundText().split("・");
   $("title").textContent={table:S.setup?wd4:"牌局",score:"戰績",log:"紀錄",set:"設定"}[tab];
   $("sub").textContent=S.setup?[tab==="table"?"":wd4,`第 ${played()+1} 局`,...goalTxt,goalTxt.length?`${S.base}／${S.per}`:`底 ${S.base}／台 ${S.per}`].filter(Boolean).join("・"):"";
@@ -1978,44 +2066,66 @@ function wrapImage({title,games,L}){
 }
 
 /* ---------- 新手教學 ---------- */
-let touring=false;
+let touring=false, tourReal=null;
+// 用一桌假的牌局，帶他真的記一局。do:true 的步驟要按到指定的地方才會往下走；教學裡做的事都不會存檔
 const TOUR=[
-  ["table","#view .seat.dealer","座位和分數","四個座位各顯示目前分數。胡牌時也可以直接點贏家。"],
-  ["table","#view .streak","連莊看這裡","誰做莊、連幾、莊家多幾台。"],
-  ["table","#view .huge","胡牌就按這顆","選贏家、放槍的人、台數，系統自動算。"],
-  ["table","#view .three","流局、罰分、換人、復原","詐胡、相公按罰分。按錯了就復原。"],
-  ["score","#view .seg","戰績","本場排行、歷史戰績、冤家和方位分析、成就徽章，還有寒暑假回顧。"],
-  ["log","nav [data-t=log]","紀錄","每一局誰胡、誰放槍、誰記的。"],
-  ["set","nav [data-t=set]","設定","玩家、台數規則，教學也在這裡，隨時可以重看。"]];
+  {sel:"#view .streak",t:"這是你的牌桌",b:"每個人的分數都在桌上。中間的黃燈指到誰，誰就是莊家。"},
+  {sel:"#view .huge",t:"有人胡牌，就按這顆",b:"來記一局看看，按下去。",do:true,wait:360},
+  {sel:"#dlg .pcell.win:nth-child(2)",t:"誰胡了？",b:n=>`假設是${n[1]}，點${n[1]}。`,do:true},
+  {sel:"#dlg .pcell.lose:nth-child(3)",t:"怎麼胡的？",b:n=>`${n[2]}放槍，點${n[2]}。自己摸到的話就點「自摸」。`,do:true},
+  {sel:"#dlg .tpad button:nth-child(4)",t:"幾台？",b:"點 3。莊家和連莊的台會自動加。",do:true},
+  {sel:"#dlg .foot .gold",t:"看一下分數，記下來",b:"按鈕上面就是這局誰加誰扣。",do:true,fx:true,over:"#dlg .rsum"},
+  {sel:"#view>.table",t:"分數自動算好了",b:"換人做莊也會自動換，黃燈跟著轉過去。"},
+  {sel:"#view .three",t:"其他的在這排",b:"流局、罰分、換人。記錯了就按「復原」。"},
+  {sel:"nav [data-t=score]",t:"點「戰績」看看",b:"本場排行和歷史都在裡面。",do:true,wait:380},
+  {sel:"#view .seg",t:"這樣就會用了",b:"「紀錄」可以改每一局，「設定」可以改玩法，也能重看教學。"}];
 function tour(){
   if(touring||board)return;touring=true;closeSheet();
   try{localStorage.setItem("mjTour","1")}catch(e){}
-  const real=S;let demo=null;
-  if(!S.setup){demo=Object.assign(fresh(),{setup:true,players:["東東","南南","西西","北北"]});S=demo}
-  tab="table";scoreView="now";render();
-  const hole=el("div",{className:"hole"}), tip=el("div",{className:"tip"}), shade=el("div",{id:"tour"},hole,tip);
-  document.body.append(shade);
-  let i=-1;
-  const end=()=>{shade.remove();touring=false;setTimeout(()=>{maybeProfile();liveUI()},400);if(demo&&S===demo)S=real;tab="table";scoreView="now";render();scrollTo({top:0})};
-  const next=()=>{
-    if(++i>=TOUR.length)return end();
-    const [t,sel,title,body]=TOUR[i];
-    if(tab!==t){tab=t;render()}
-    const target=document.querySelector(sel);if(!target)return next();
-    if(!target.closest("nav"))target.scrollIntoView({block:"center",behavior:still?"auto":"smooth"});
-    setTimeout(()=>{
-      if(!touring)return;
-      const r=target.getBoundingClientRect(), pad=8;
-      Object.assign(hole.style,{left:r.left-pad+"px",top:r.top-pad+"px",width:r.width+pad*2+"px",height:r.height+pad*2+"px"});
-      tip.replaceChildren(el("small",{textContent:`${i+1} / ${TOUR.length}`}),el("b",{textContent:title}),el("p",{textContent:body}),
-        el("div",{},btn("跳過","link",e=>{e.stopPropagation();end()}),btn(i===TOUR.length-1?"開始玩":"下一步","gold",e=>{e.stopPropagation();next()})));
-      const below=r.bottom+pad+190<innerHeight;
-      tip.style.top=below?r.bottom+pad+14+"px":"auto";
-      tip.style.bottom=below?"auto":Math.max(12,innerHeight-r.top+pad+14)+"px";
-      if(!below&&r.top<210){tip.style.bottom="90px"}
-    },still?0:320);
+  const wasReady=ready, clean=()=>{for(const k in shown)delete shown[k];lastSeats=null;lastStreak=0;lastDealer=null;carry=null};
+  const me0=myName||"你", four=[me0,...["小莉","老王","阿強","小魚"].filter(n=>n!==me0)].slice(0,4);
+  tourReal=S;S=Object.assign(fresh(),{setup:true,players:four});ready=true;clean();
+  document.body.classList.add("touring");tab="table";scoreView="now";render();
+  const hole=el("div",{className:"hole"}), tip=el("div",{className:"tip"}), dot=el("i",{className:"tapd"}), shade=el("div",{id:"tour"},hole,tip,dot);
+  let i=-1, target=null, timer=0, moving=false;
+  const end=()=>{
+    clearTimeout(timer);shade.remove();if(dlg.open)closeSheet();$("fx").className="";clearTimeout(fxTimer);pending=null;
+    touring=false;document.body.classList.remove("touring");S=tourReal;tourReal=null;ready=wasReady;clean();relabel();if(roomMode())status();
+    tab="table";scoreView="now";render();scrollTo({top:0});setTimeout(()=>{maybeProfile();liveUI()},400);
   };
-  shade.onclick=next;next();
+  const place=()=>{
+    const st=TOUR[i];target=document.querySelector(st.sel);if(!target)return end();
+    const host=dlg.open?dlg:document.body;if(shade.parentNode!==host)host.append(shade);
+    if(!target.closest("nav,dialog"))target.scrollIntoView({block:"nearest"});
+    void hole.offsetWidth;
+    const r=target.getBoundingClientRect(), pad=st.do?5:8, wide=r.width>150, x=wide?r.left+r.width*.8:r.right-14, y=wide?r.top+r.height/2+4:r.bottom-12;
+    Object.assign(hole.style,{left:r.left-pad+"px",top:r.top-pad+"px",width:r.width+pad*2+"px",height:r.height+pad*2+"px"});
+    dot.className="tapd"+(st.do?" loop":" off");dot.style.transform=`translate(${x}px,${y}px)`;
+    const last=i===TOUR.length-1;
+    tip.replaceChildren(el("span",{className:"tbar"},el("i",{style:`width:${(i+1)/TOUR.length*100}%`})),el("b",{textContent:st.t}),el("p",{textContent:typeof st.b==="function"?st.b(four):st.b}),
+      el("div",{},last?el("span"):btn("跳過","link",end),btn(last?"開始玩":st.do?"幫我按":"下一步",st.do?"soft":"gold",()=>st.do?hit():next())));
+    const h=tip.offsetHeight, below=r.bottom+pad+h+26<innerHeight, up=st.over?document.querySelector(st.over)?.getBoundingClientRect().top??r.top:r.top; // over：說明框要讓開的地方
+    tip.style.top=(below?r.bottom+pad+14:Math.max(12,up-pad-h-14))+"px";
+    if(!still)tip.animate([{opacity:0,transform:`translateY(${below?-8:8}px)`},{opacity:1,transform:"none"}],{duration:240,easing:"ease-out"});
+    moving=false;
+  };
+  const next=(ms=0)=>{if(++i>=TOUR.length)return end();moving=true;clearTimeout(timer);timer=setTimeout(place,still?Math.min(ms,60):ms)};
+  // 按到指定的地方：真的去按那顆，再帶到下一步
+  const hit=()=>{
+    if(moving)return;const st=TOUR[i], t=document.querySelector(st.sel);if(!t)return end();
+    shade.remove();moving=true;t.click();
+    if(st.fx){const wait=()=>{if(!touring)return;if($("fx").className||pending)timer=setTimeout(wait,150);else next(1900)};timer=setTimeout(wait,300);return}
+    next(st.wait||0);
+  };
+  shade.addEventListener("pointerdown",e=>e.stopPropagation());
+  shade.onclick=e=>{
+    e.stopPropagation();if(moving||e.target.closest(".tip"))return;
+    if(!TOUR[i].do)return next();
+    const r=target.getBoundingClientRect();
+    if(e.clientX>r.left-10&&e.clientX<r.right+10&&e.clientY>r.top-10&&e.clientY<r.bottom+10)return hit();
+    if(!still)hole.animate([{scale:1},{scale:1.12},{scale:.98},{scale:1}],{duration:380}); // 按錯地方：框框彈一下提醒
+  };
+  next(still?0:250);
 }
 /* ---------- 第一次進來：一步一步帶 ---------- */
 let onb=null;
@@ -2106,9 +2216,9 @@ function onboard(){
       body=[el("div",{className:"ohero"},Object.assign(face(myName),{style:"width:120px;height:120px"}))];
       next=btn("加入牌桌","gold wide",finish);
     }else{
-      title=`準備好了，${name.trim()}`;hint="最後帶你看一次牌桌怎麼用，大概 30 秒。";
+      title=`準備好了，${name.trim()}`;hint="最後帶你實際記一局，大概 30 秒。";
       body=[el("div",{className:"ohero"},Object.assign(face(myName),{style:"width:120px;height:120px"}))];
-      next=btn("看教學","gold wide",()=>{finish();tour()});
+      next=btn("帶我記一局","gold wide",()=>{finish();tour()});
       foot=[btn("直接開始","link",finish)];
     }
     const dots=el("div",{className:"odots"},...seq.slice(1).map((x,i)=>el("i",{className:i<step?"on":""})));
@@ -2579,6 +2689,7 @@ function local(msg){
   booting=false;ready=true;note(msg);render();maybeOnboard();maybeProfile();liveUI();
 }
 function status(){
+  if(touring)return;
   ready=loaded&&allowed();
   note(!cur?"":!loaded?(S.setup?"讀取中…":""):ready?"":!me||canW===false?"👀 觀看模式：目前只能看。":cur.mode==="host"?"👀 觀看模式：這桌只有房主能改分數。":!(cur.allow||[]).includes(me)?"👀 觀看模式：你還沒加入這個房間。":"👀 觀看模式：房主還沒把你加進可記分名單。");
 }
@@ -2599,6 +2710,7 @@ function watch(){
     let next=null;
     if(s.exists){try{next=load(JSON.parse(s.data().json))}catch(e){return note("資料讀取失敗。")}}
     if(loaded&&next&&sent.has(next.rev))return;
+    if(touring){if(next)tourReal=next;loaded=true;return} // 教學開著時，真的牌局先收著
     const before=loaded?S.hands.length:null, skipBefore=S.skipH?.at;
     if(next)S=next;relabel();
     loaded=true;status();if(before!==null&&dlg.dataset.k!=="誰可以改分數"&&dlg.dataset.k!=="我的檔案")closeSheet();
